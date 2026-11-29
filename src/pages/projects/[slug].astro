@@ -19,8 +19,8 @@ const display = galleryProjects.find((item) => item.slug === project.slug);
   description={project.summary}
 >
   <article class="gallery-shell gallery-detail">
-    <a class="gallery-detail-back" href="/projects/">
-      ← 项目目录 / PROJECT INDEX
+    <a class="gallery-detail-back" href={project.showcaseHref ? "/portfolio/" : "/projects/"}>
+      {project.showcaseHref ? "← 返回作品集" : "← 项目目录 / PROJECT INDEX"}
     </a>
     <header class="gallery-detail-header">
       <span class="gallery-micro">
@@ -34,7 +34,7 @@ const display = galleryProjects.find((item) => item.slug === project.slug);
         ))}
       </div>
     </header>
-    {display?.displayMode === "featured" && (
+    {(display?.displayMode === "featured" || project.showcaseHref) && (
       <figure class="gallery-detail-image">
         <img
           src={project.cover}
@@ -46,6 +46,7 @@ const display = galleryProjects.find((item) => item.slug === project.slug);
         </figcaption>
       </figure>
     )}
+    {project.showcaseHref && <a class="gallery-text-link" href={project.showcaseHref}>查看同机位 A/B 对比 →</a>}
     <section class="gallery-detail-section">
       <h2>01 / 项目要点</h2>
       <ul>
