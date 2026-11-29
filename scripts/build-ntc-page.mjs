@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const mediaRoot=path.resolve(process.argv[2]||'');
 const templatePath=process.argv[3];
@@ -9,7 +10,33 @@ const manifest=preview?{}:JSON.parse(await fs.readFile('src/lib/ntc-media.json',
 const url=name=>preview?new URL(name,preview).href:manifest[name]?.url||(()=>{throw new Error(`Missing uploaded media: ${name}`)})();
 const report=JSON.parse(await fs.readFile(path.join(mediaRoot,'review-data.json'),'utf8'));
 const inventory=JSON.parse(await fs.readFile(path.join(mediaRoot,'material-inventory.json'),'utf8'));
-const comparisons=JSON.parse(await fs.readFile(path.join(mediaRoot,'sampling-correspondence.json'),'utf8')).map(c=>({
+const correspondence=JSON.parse(await fs.readFile(path.join(mediaRoot,'sampling-correspondence.json'),'utf8'));
+if(report.modelIdentitySource!=='decode')throw new Error('Review lacks decode-time model identity');
+const unique=(rows,key)=>{const values=rows.map(r=>r[key]);if(new Set(values).size!==values.length)throw new Error(`Duplicate ${key} in NTC data`);};
+unique(report.materials,'name');unique(inventory,'material');unique(inventory,'stableId');unique(correspondence,'material');
+if(correspondence.length!==report.materials.length)throw new Error('Incomplete NTC comparison set');
+for(const material of report.materials){
+  const binding=inventory.find(m=>m.material===material.name);
+  const comparison=correspondence.find(c=>c.material===material.name);
+  const channel=material.channels.find(c=>c.name==='Color');
+  if(!binding||!comparison||!channel||!material.stableId||!material.ntcSha256||
+    !/^[a-f0-9]{64}$/.test(material.ntcSha256)||
+    material.stableId!==binding.stableId||material.stableId!==comparison.stableId||
+    material.ntcSha256!==binding.sha256||material.ntcSha256!==comparison.ntcSha256||
+    comparison.channel!=='Color'||comparison.mip!==0||
+    comparison.original!==channel.input||comparison.ntc!==channel.output||
+    comparison.originalPreview!==channel.inputPreview||comparison.ntcPreview!==channel.outputPreview||
+    JSON.stringify(comparison.sourceSize)!==JSON.stringify(channel.sourceSize)||
+    JSON.stringify(comparison.comparisonSize)!==JSON.stringify(channel.outputSize))
+    throw new Error(`Mismatched image/model/curve data: ${material.name}`);
+}
+// Uploaded URLs must describe the exact local bytes used by this build.
+if(!preview)for(const name of new Set(['review-data.json','material-inventory.json','sampling-correspondence.json',
+  ...correspondence.flatMap(c=>[c.curve,c.original,c.ntc,c.originalPreview,c.ntcPreview])])){
+  const hash=createHash('sha256').update(await fs.readFile(path.join(mediaRoot,name))).digest('hex');
+  if(manifest[name]?.sha256!==hash)throw new Error(`Uploaded media differs from local snapshot: ${name}`);
+}
+const comparisons=correspondence.map(c=>({
   ...c,curve:url(c.curve),original:url(c.original),ntc:url(c.ntc),originalPreview:url(c.originalPreview),ntcPreview:url(c.ntcPreview)
 }));
 for(const m of report.materials){for(const c of m.channels)for(const k of ['input','output','diff','inputPreview','outputPreview','diffPreview'])if(c[k])c[k]=url(c[k]);m.latentImages=m.latentImages.map(url);if(m.latentPreviews)m.latentPreviews=m.latentPreviews.map(url);m.weights=url(m.weights);}
@@ -17,7 +44,7 @@ let html=await fs.readFile(templatePath,'utf8');
 html=html.replace('__REVIEW_DATA__',JSON.stringify(report).replaceAll('<','\\u003c'));
 html=html.replace('<title>NTC · A/B</title>','<title>NTC 材质纹理压缩 · 孙浩然</title><meta name="description" content="Unity URP 神经纹理压缩：同机位 A/B、输入输出原理图、通道画质、训练曲线、插值误差和训练参数。">');
 if(!preview)html=html.replace('<style>',`<link rel="preconnect" href="${new URL(url('cover.webp')).origin}" crossorigin><style>`);
-html=html.replace('<main>','<main><nav class="project-nav"><a href="/portfolio/">作品集</a><span>/ NTC 纹理压缩</span><span class="spacer"></span><a href="#training">训练</a><a href="#interpolation">插值</a><a href="#data">数据</a><a href="https://github.com/kiiye9697/NTCinUnity">源码</a></nav>');
+html=html.replace('<main>','<main><nav class="project-nav"><a href="/portfolio/">作品集</a><span>/ NTC 纹理压缩</span><span class="spacer"></span><a href="#principle">原理</a><a href="#case">实现</a><a href="#training">训练</a><a href="#interpolation">插值</a><a href="#data">数据</a><a href="https://github.com/kiiye9697/NTCinUnity">源码</a></nav>');
 html=html.replace('preload="auto"','preload="metadata"').replace('preload="auto"','preload="metadata"');
 for(const name of ['Original','NTC-Direct'])html=html.replace(`media/${name}.mp4?range=1`,url(`media/${name}.mp4`));
 for(const name of ['original','ntc-direct'])html=html.replaceAll(`media/${name}.png`,url(`media/${name}.webp`));
@@ -27,15 +54,23 @@ html=html.replace('点击图片查看全尺寸。','页面使用轻量缩略预�
 const link=(file,label)=>`<a href="${url(file)}" target="_blank" rel="noreferrer">${label}</a>`;
 const figure=(file,caption)=>`<figure class="research-figure"><a href="${url(file)}"><img loading="lazy" decoding="async" src="${url(file)}" alt="${caption}"></a><figcaption>${caption}</figcaption></figure>`;
 const sections=`
-<section class="research-section" id="training"><h2>历史训练：SponzaBricks / MetalPlates013</h2><p>两条训练曲线分别对应这两个名称的历史训练记录，各 100,000 步，不与上方 Curtain_Red、Floor、Column_A 的画面配对。左图为相对各自 Original 源图的 PSNR，右图由 10<sup>−PSNR/10</sup> 换算 MSE。Original（无 NTC）是参考，误差为 0、PSNR 为 ∞，本身没有训练步数。</p>
+<section class="research-section" id="training"><h2>训练记录：画面是怎么逐步还原出来的</h2><p>每一步训练都会用一批像素检查重建结果，再调整特征网格和网络。横轴是已经调整了多少步；左图 PSNR 越高，表示还原得越接近原图；右图 MSE 越低，表示像素差异越小。这两条记录来自 SponzaBricks 和 MetalPlates013，各训练了 10 万步。上方三组材质的画质看各自的对照图。</p>
 ${figure('training-curves.svg','历史训练 PSNR 与归一化 MSE · 200 个原始记录点')}
-<details><summary>烘焙工具默认配置与 SDK 训练参数</summary><div class="table-scroll"><table><thead><tr><th>参数</th><th>默认值</th><th>来源</th></tr></thead><tbody>
-<tr><td>预算 / 步数</td><td>16 bpp / 100,000</td><td>Bake Window</td></tr><tr><td>Metalness / Smoothness loss scale</td><td>24 / 16</td><td>Bake Window</td></tr><tr><td>mip / GDeflate</td><td>生成 mip / off</td><td>烘焙命令</td></tr><tr><td>网络 / 特征网格学习率</td><td>0.005 / 0.1</td><td>SDK CompressionSettings</td></tr><tr><td>每批像素 / seed / stable training</td><td>64K / 0 / false</td><td>SDK CompressionSettings</td></tr><tr><td>历史两轮的学习率、seed、loss 权重</td><td>日志未记录</td><td>训练记录</td></tr></tbody></table></div><p>表中默认配置与具体训练轮次分开记录。当前容器中的网络结构、mip、特征布局和通道信息见材质清单。</p></details>
+<details><summary>训练参数分别控制什么</summary><div class="table-scroll"><table><thead><tr><th>参数</th><th>含义</th><th>本案例中的记录</th></tr></thead><tbody>
+<tr><td>表示预算：16 bpp</td><td>每个像素的整组通道目标预算为 16 bit</td><td>烘焙窗口默认值；最终文件还包含权重等信息</td></tr>
+<tr><td>训练步数：100,000</td><td>执行 10 万次参数更新</td><td>更多步数会增加训练时间，质量是否继续提升看曲线</td></tr>
+<tr><td>金属度 / 光滑度误差权重：24 / 16</td><td>训练时更重视这两个通道的差异</td><td>用于保留材质分界和高光；不是误差缩小倍数</td></tr>
+<tr><td>生成 mip：开启</td><td>同时保存远距离使用的小尺寸层级</td><td>烘焙窗口默认值</td></tr>
+<tr><td>额外文件压缩 GDeflate：关闭</td><td>输出当前 Unity 读取器支持的格式</td><td>烘焙命令</td></tr>
+<tr><td>学习率：网络 0.005 / 网格 0.1</td><td>控制每次更新参数的幅度</td><td>配套 SDK 默认值；两类参数使用不同尺度</td></tr>
+<tr><td>每批上限：64K 像素</td><td>一次更新最多抽取 65,536 个像素</td><td>实际数量也受纹理大小限制</td></tr>
+<tr><td>随机种子 0 / stableTraining 关闭</td><td>固定抽样起点；未启用 SDK 的稳定训练选项</td><td>SDK 默认值，不表示跨设备逐位一致</td></tr>
+<tr><td>两次历史训练的完整配置</td><td>日志未记录学习率、种子和通道权重</td><td>上表默认值不能当成历史运行参数</td></tr></tbody></table></div><p>表中默认配置与具体训练轮次分开记录。当前容器中的网络结构、mip、特征布局和通道信息见材质清单。</p></details>
 <p class="data-links">${link('training-curves.csv','训练曲线 CSV')} · ${link('training-parameters.json','训练参数 JSON')}</p></section>
 <section class="research-section" id="interpolation"><h2>同一材质：原图、重建与曲线</h2><p><label>材质 <select id="curveMaterial">${comparisons.map(c=>`<option value="${c.material}">${c.material}</option>`).join('')}</select></label> · Color · mip 0 <span class="muted" id="curveStatus" role="status"></span></p>
 <div class="curve-pair"><figure><a id="curveOriginalLink"><img id="curveOriginal" width="640" height="640" loading="lazy" decoding="async" alt="所选材质的 Original 源贴图，无 NTC"></a><figcaption>Original 源贴图（无 NTC）</figcaption></figure><figure><a id="curveNtcLink"><img id="curveNtc" width="640" height="640" loading="lazy" decoding="async" alt="同一材质的 NTC Color 重建"></a><figcaption>同一材质的 NTC 重建</figcaption></figure></div>
 <figure class="research-figure"><a id="curveLink"><img id="curvePlot" loading="lazy" decoding="async" alt="所选材质的 Original 与 NTC 采样对照曲线"></a><figcaption id="curveCaption"></figcaption><button id="curveRetry" hidden>重新加载</button></figure>
-<p>每组使用相同的 2,048 个位置、65 个亚像素相位。左图以 Original Bilinear 为统一参考，同时画出无 NTC 的 Point、Bilinear 和 NTC 的 Point、Bilinear；右图保持过滤方式相同，分别比较 NTC Point 与 Original Point、NTC Bilinear 与 Original Bilinear。</p>
+<p>把取样点从一个像素中心逐渐移向旁边的像素，每组都检查相同的 2,048 个位置，共移动 65 次。Point 只取最近的像素，Bilinear 混合周围四个像素。左图看两种取样方式与原图双线性结果相差多少；右图让两边使用相同的取样方式，单独观察 NTC 重建带来的误差。曲线越低越接近参考。</p>
 <p class="muted">这里的 Original 指源贴图；尺寸不同时先按记录缩放到 NTC 分辨率，指标在 8-bit 存储 RGB 域计算。场景 A/B 中的 Original 是 Unity 导入后的原材质，两组对照分别记录。</p>
 ${figure('figures/channel-mse.svg','三组材质各通道的重建 MSE；Original 源图自比较为 0')}
 <p class="data-links">${link('sampling-correspondence.json','图像、模型与曲线对应清单')} · ${link('interpolation-loss.csv','四条采样曲线 CSV')} · ${link('channel-mse.csv','Original / NTC 通道误差 CSV')} · ${link('training-parameters.json','探针参数')}</p>
@@ -44,7 +79,7 @@ ${figure('figures/channel-mse.svg','三组材质各通道的重建 MSE；Origina
 const byId=id=>document.getElementById(id);
 let loadVersion=0;
 async function show(name){const c=records.find(r=>r.material===name);if(!c)return;const version=++loadVersion;
-const images=['curveOriginal','curveNtc','curvePlot'].map(byId);for(const img of images)img.style.visibility='hidden';byId('curveRetry').hidden=true;
+const images=['curveOriginal','curveNtc','curvePlot'].map(byId);for(const img of images){img.style.visibility='hidden';img.loading='eager';}byId('curveRetry').hidden=true;
 byId('curveCaption').textContent=c.material+' / Color / 正在加载对应图片与曲线…';
 byId('curveStatus').textContent='正在加载 '+c.material+' 的对应图片与曲线…';
 byId('curveMaterial').value=name;byId('curveOriginal').src=c.originalPreview;byId('curveOriginalLink').href=c.original;
@@ -53,7 +88,7 @@ try{await Promise.all(images.map(img=>img.decode()));if(version!==loadVersion)re
 byId('curveStatus').textContent='';byId('curveCaption').textContent=c.material+' / '+c.channel+' / mip '+c.mip+' / '+c.comparisonSize.join(' × ')+' · 图片和曲线来自同一组配对数据';}
 catch{if(version===loadVersion){byId('curveStatus').textContent='加载失败，请点击下方重试';byId('curveCaption').textContent=c.material+' / 对应图片或曲线加载失败';byId('curveRetry').hidden=false;}}}
 window.addEventListener('ntc-material-change',event=>show(event.detail.name));
-byId('curveMaterial').onchange=event=>{const main=byId('material');main.value=String(records.findIndex(c=>c.material===event.target.value));main.dispatchEvent(new Event('change'));};
+byId('curveMaterial').onchange=event=>{const main=byId('material');const names=${JSON.stringify(report.materials.map(m=>m.name))};main.value=String(names.indexOf(event.target.value));main.dispatchEvent(new Event('change'));};
 byId('curveRetry').onclick=()=>show(byId('curveMaterial').value);
 show(records[0].material);})();
 </script></section>
@@ -61,7 +96,11 @@ show(records[0].material);})();
 <div class="table-scroll"><table><thead><tr><th>材质</th><th>分辨率</th><th>.ntc</th><th>mip</th><th>路径</th></tr></thead><tbody>${inventory.map(m=>`<tr><td>${m.material}</td><td>${m.width} × ${m.height}</td><td>${(m.fileBytes/1048576).toFixed(2)} MiB</td><td>${m.mips}</td><td>${m.directUnsupportedReason?'Original':'Direct'}</td></tr>`).join('')}</tbody></table></div>
 <p class="data-links">${link('experiment-data.zip','下载图表与实验数据包')} · ${link('review-data.json','通道质量数据')} · ${link('material-inventory.json','24 组材质清单')} · ${link('historical-metalplates-quality.csv','MetalPlates 逐通道质量')}</p>
 <div class="figure-links">${link('figures/compressed-size.svg','压缩大小图')} · ${link('figures/channel-quality.svg','通道质量图')} · ${link('figures/latent-layout.svg','特征格式图')}<br>${report.materials.map(m=>link(`figures/${m.name}-pipeline.svg`,m.name+' 原理图')).join(' · ')}</div></section>
-<section class="research-section"><h2>实现与参考</h2><p>Unity 侧以 GUID 绑定纹理组，经统一纹理访问入口解码 PBR 通道，接入 URP Lit。相同采样约定复用整组解码结果，滤波循环共用一个解码调用点；原图回收、恢复和共享消费者由资源生命周期管理。</p><p><a href="https://github.com/kiiye9697/NTCinUnity">Unity 实现与烘焙工具</a> · <a href="https://github.com/kiiye9697/NTCinUnity/blob/main/docs/%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E.md">工具链说明</a></p><p>算法参考 Vaidyanathan、Salvi、Wronski、Akenine-Möller、Ebelin、Lefohn 的 <a href="https://research.nvidia.com/labs/rtr/neural_texture_compression/">Random-Access Neural Compression of Material Textures</a>（SIGGRAPH 2023）；离线压缩使用 <a href="https://github.com/NVIDIA-RTX/RTXNTC">NVIDIA RTXNTC</a>。</p><p class="muted">Sponza 场景与纹理：Frank Meinl / Crytek；原始模型 Marko Dabrovic；Morgan McGuire 整理；Kristijonas Jalnionis 的 PBR 转换与模型修正。本项目负责 NTC 烘焙、Unity 接入、调优、采样与展示工具。</p></section>`;
+<section class="research-section"><h2>源码与参考</h2><p>Unity 侧以 GUID 绑定纹理组，经统一纹理访问入口解码 PBR 通道，接入 URP Lit。相同采样约定复用整组解码结果，滤波循环共用一个解码调用点；原图回收、恢复和共享消费者由资源生命周期管理。</p><p><a href="https://github.com/kiiye9697/NTCinUnity">Unity 实现与烘焙工具</a> · <a href="https://github.com/kiiye9697/NTCinUnity/blob/main/docs/%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E.md">工具链说明</a></p><p>算法参考 Vaidyanathan、Salvi、Wronski、Akenine-Möller、Ebelin、Lefohn 的 <a href="https://research.nvidia.com/labs/rtr/neural_texture_compression/">Random-Access Neural Compression of Material Textures</a>（SIGGRAPH 2023）；离线压缩使用 <a href="https://github.com/NVIDIA-RTX/RTXNTC">NVIDIA RTXNTC</a>。</p><p class="muted">Sponza 场景与纹理：Frank Meinl / Crytek；原始模型 Marko Dabrovic；Morgan McGuire 整理；Kristijonas Jalnionis 的 PBR 转换与模型修正。本项目负责 NTC 烘焙、Unity 接入、调优、采样与展示工具。</p></section>`;
+const explanation=`<section class="research-section" id="principle"><h2>原理：用一份小数据还原整组贴图</h2><p>同一个表面的颜色、法线、金属度和光滑度往往有共同结构。NTC 把它们一起训练成两部分：保存局部信息的特征网格，以及把特征转换回贴图通道的小网络。运行时给出 UV 和 mip，找到对应特征，经过网络便得到该位置的材质数据，再交给正常的光照计算。</p><p>训练发生在离线烘焙阶段；游戏里执行的是解码。文件能变小，是因为保存了共享特征和网络权重。每次纹理访问增加了计算，是否节省显存、花多少帧时间，需要在实际场景分别测量。</p></section>
+<section class="research-section" id="case"><h2>本案例：把解码接到 Unity 的材质纹理入口</h2><p>烘焙工具从 URP 材质收集贴图、通道和采样设置，调用 NVIDIA RTXNTC 训练并输出 .ntc。Unity 用材质 GUID 绑定这份数据，加载特征和权重。Shader 在读取材质纹理时调用统一入口，一次解码拿到整组 PBR 通道，再交给 URP Lit 计算光照。</p><p>我们实现了资产绑定、通道还原、过滤与采样约定、原图卸载和恢复，以及烘焙、录制、截帧和数据导出工具。下面的输入输出图跟随所选材质，展示这个案例的实际数据；完整调用关系、性能和内存测量见<a href="/writing/31-ntc-unity-material-texture-compression/">技术报告</a>。</p></section>
+<section class="research-section" id="reading"><h2>误差怎么看</h2><p>先拖动上方 A/B 看最终材质，再查看单个通道。差值图把像素差异放大 8 倍，亮的地方表示差异较大。MSE 是像素差的平方平均值，越小越接近原图；PSNR 把它换成 dB，越高越好。例如在本页 0～1 的像素范围中，MSE 为 0.0001 对应 PSNR 40dB，均方根误差约为 2.55/255。这只是数值距离，高光、法线和材质边界仍要看实际画面。</p><p>原图与自己比较时误差自然为 0。训练图中的 MSE 由日志里经过四舍五入的 PSNR 换算，不是训练器的加权 loss；下面的采样曲线则由配对图片重新计算，是离线像素测试，不是 Shader 耗时。</p></section>`;
+html=html.replace('<div class="section-title"><h2>输入 → 压缩 → 采样 → 输出</h2>',explanation+'<div class="section-title"><h2>本案例的数据：输入 → 压缩 → 采样 → 输出</h2>');
 html=html.replace('<footer>',sections+'<footer>');
 html=html.replace('</style>',`.curve-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}.curve-pair figure{margin:0}.curve-pair img{width:100%;height:auto}.curve-pair figcaption{color:#aeb7be;font-size:13px;margin-top:8px}.project-nav{display:flex;gap:16px;align-items:center;padding-bottom:20px;font-size:14px}.project-nav a,.research-section a{color:#bacbd7;text-decoration:underline;text-underline-offset:4px}.research-section{margin-top:48px;padding-top:24px;border-top:1px solid #41464b;scroll-margin-top:20px}.research-section h2{font-size:20px}.research-section p{font-size:16px;line-height:1.85;max-width:1040px}.research-figure{margin:24px 0}.research-figure img{width:100%;height:auto;background:white}.research-figure figcaption{color:#aeb7be;font-size:13px;margin-top:8px}.research-section summary{cursor:pointer;padding:14px 0;font-size:16px}.table-scroll{overflow-x:auto;max-height:460px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #343b40}th{background:#22272b;position:sticky;top:0}.data-links,.figure-links{line-height:2.2}.project-nav .spacer{min-width:0}@media(max-width:600px){.project-nav{gap:10px;flex-wrap:wrap}.project-nav .spacer{display:none}} </style>`);
 // The final page may only contain public media URLs, never local credentials or paths.

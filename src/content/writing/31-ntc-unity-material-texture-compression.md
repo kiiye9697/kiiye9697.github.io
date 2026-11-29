@@ -9,7 +9,24 @@ order: 31
 
 [同机位 A/B 与贴图示例](/ntc/)提供画面和数据的交互查看；[工程源码](https://github.com/kiiye9697/NTCinUnity)包含插件、烘焙窗口和展示工具。本文说明它们之间的数据流，以及一次纹理访问实际经过的代码。
 
-## 从原始贴图到运行时材质
+## NTC 的基本原理
+
+NTC 为每组纹理拟合一份 latent 网格和小型网络。训练样本包含 texel 位置、mip 和对应的目标通道；网络从低分辨率特征和位置编码恢复这些通道。多张贴图共享表示，利用同一表面上颜色、法线和材质参数之间的相关性。这个过程针对当前纹理组拟合，Unity 运行时只执行解码。
+
+可以把特征网格看成每个小区域的压缩笔记，网络负责把笔记还原成颜色、法线和表面参数。输入是位置与细节层级，输出是该位置的一组材质通道。离线训练反复比较输出和原图，调整笔记与网络；运行时只读取和还原。
+
+### 误差指标怎么读
+
+- **MSE：平均像素误差，越低越好。** 先将像素缩放到 0～1，再对两张图的差值求平方平均。
+- **PSNR：同一误差的 dB 表达，越高越好。** MSE 为 0.0001 时，PSNR 为 40dB，均方根误差约为 2.55/255；它不等于“画质保留百分比”。
+- **差值图：把差异放大给人看。** 本页将绝对差值乘以 8，亮处说明差异较大，并非最终画面的亮度。
+- **训练 loss：告诉优化器优先改哪里。** 金属度和光滑度可以加大权重；日志中的 PSNR 不等于这个加权训练目标。
+
+原图和自己比较时 MSE 为 0，PSNR 为无穷大。它是参考基准，没有训练过程。相同指标落在颜色、法线或光滑度上，对最终光照的影响也不同，仍需查看材质 A/B。
+
+## 本案例的实现
+
+### 从原始贴图到运行时材质
 
 ```text
 Unity 材质及贴图
@@ -29,18 +46,16 @@ Unity 材质及贴图
 
 纹理组用源材质的 GUID 与 local ID 建立身份，场景保存 Renderer 和材质槽的资产引用。移动资源文件后仍可找到对应组。每组还保存原材质的恢复路径、Direct 材质模板和各贴图的 wrap、filter、aniso、mip bias；UV 变换沿用 URP/Lit 共用 BaseMap ST 的约定。
 
-## 训练在优化什么
-
-NTC 为每组纹理拟合一份 latent 网格和小型网络。训练样本包含 texel 位置、mip 和对应的目标通道；网络从低分辨率特征和位置编码恢复这些通道。多张贴图共享表示，利用同一表面上颜色、法线和材质参数之间的相关性。这个过程针对当前纹理组拟合，Unity 运行时只执行解码。
+### 本案例的训练配置
 
 烘焙窗口当前的参数如下。
 
 | 参数 | 数值 | 在链路中的作用 |
 | --- | ---: | --- |
-| Training steps | 100,000 | CLI 的训练步数 |
-| Bits per pixel | 16 | 整组纹理的目标表示预算，由 SDK 选择对应网格配置 |
-| Metalness loss scale | 24 | 写入金属度输入的损失权重 |
-| Smoothness loss scale | 16 | 写入光滑度或粗糙度输入的损失权重 |
+| 训练步数 | 100,000 | 调整参数 10 万次；质量是否继续改善看训练曲线 |
+| 表示预算 | 16 bpp | 每个像素整组通道的目标 bit 数；SDK 据此选择网格，文件还包含权重等信息 |
+| Metalness loss scale | 24 | 让训练更重视金属度误差，不表示误差缩小 24 倍 |
+| Smoothness loss scale | 16 | 让训练更重视光滑度误差，帮助保留高光变化 |
 | Generate mips | 开启 | 训练并保存 mip 链的映射 |
 | GDeflate | 关闭 | 输出 Unity 当前容器读取路径支持的数据 |
 
@@ -60,11 +75,11 @@ ntc-cli --loadManifest manifest.json -g -c -S 100000 -b 16 --gdeflate off -D -o 
 
 已有两份历史训练日志各记录 100 个检查点，均训练到 100,000 步：SponzaBricks 最终记录的 PSNR 为 51.37 dB，MetalPlates013 为 46.50 dB。日志没有保存完整学习率、seed 与通道权重，因此这些曲线作为独立的训练案例保存，不与当前场景的 24 个绑定组一一对应。
 
-![两组历史训练的 PSNR 与归一化重建误差](https://oss.kiiye9697.cn/portfolio/ntc/f398ce4f0f2a58f1/training-curves.svg)
+![两组历史训练的 PSNR 与归一化重建误差](https://oss.kiiye9697.cn/portfolio/ntc/7b75951b6d0c52e9/training-curves.svg)
 
 曲线中的 MSE 用 `10^(-PSNR/10)` 从日志 PSNR 换算，表示归一化重建误差；原始优化器的加权 loss 没有记录。参数表、原始检查点和图表数据在页面的数据下载中保留。
 
-## 解码器与过滤
+### 本案例的解码器与过滤
 
 当前 Unity 解码器读取的模型为 `48 → 64 → 48 → 32 → 16`，使用 RowMajor INT8 权重、每层 scale/bias 和 HGELUClamp 激活。创建 GPU 资源前检查拓扑、布局、通道数和容器编码，避免把不匹配的模型送入固定尺寸的 Shader。
 
@@ -84,7 +99,7 @@ INT8 描述的是权重存储与隐藏层的数值约定。当前可移植 HLSL 
 
 latent 在支持采样与线性过滤时使用 BGRA4 16-bit 存储，否则展开成 RGBA32。展开只改变 GPU 存储，每个 4-bit 值按相同特征顺序还原。运行时显存应按实际创建的格式统计，不能直接用 `.ntc` 文件大小替代。
 
-## NTC 具体接在哪里
+### 本案例的 NTC 具体接在哪里
 
 Forward 路径的调用关系是：
 
@@ -116,7 +131,7 @@ Shader 还提供 ShadowCaster、DepthOnly、DepthNormals。普通不透明材质
 | [NtcLitDirect_URP.shader](https://github.com/kiiye9697/NTCinUnity/blob/0439050/unity-plugin/Shaders/NtcLitDirect_URP.shader) | 将纹理组接入 SurfaceData 和 URP 各 pass |
 | [NtcSceneController](https://github.com/kiiye9697/NTCinUnity/blob/0439050/unity-plugin/Runtime/NtcSceneController.cs) | 模式切换、组生命周期与原材质恢复 |
 
-## 四种运行方式与内存生命周期
+### 四种运行方式与内存生命周期
 
 | 模式 | 解码时机 | 常驻内容 |
 | --- | --- | --- |
@@ -139,7 +154,7 @@ A/B 页面使用同一路径逐帧导出的两段画面，拖动条只改变两�
 
 下面三组均比较同一材质的 Color、mip 0。每组的图片、曲线和 CSV 使用同一份配对像素，模型 SHA-256 与图像像素哈希保存在[对应清单](https://oss.kiiye9697.cn/portfolio/ntc/5a74755a4459988b/sampling-correspondence.json)。这里的 Original 是无 NTC 的源贴图参考；场景 A/B 的 Original 则是 Unity 导入后的原材质。
 
-左图统一以 Original Bilinear 为参考，列出 Original Point、Original Bilinear、NTC Point、NTC Bilinear 四条曲线。右图保持过滤方式相同，分别比较 NTC Point 与 Original Point、NTC Bilinear 与 Original Bilinear。Original 自比较的 MSE 为 0。
+这项测试把取样点从一个像素中心移向相邻像素。Point 只取最近像素，Bilinear 混合周围四个像素。左图都与原图的双线性结果比较，包含取样方式本身的差异；右图让两边用相同方式，单独看 NTC 重建误差。曲线越低越接近参考。这是对解码图片的离线测试，不是 GPU 时间曲线。
 
 #### Curtain_Red / Color
 
@@ -150,7 +165,7 @@ A/B 页面使用同一路径逐帧导出的两段画面，拖动条只改变两�
 <figure style="margin:0"><a href="https://oss.kiiye9697.cn/portfolio/ntc/fb7e89ea48163ec1/Color-output.webp"><img loading="lazy" decoding="async" width="640" height="640" style="width:100%;height:auto" src="https://oss.kiiye9697.cn/portfolio/ntc/7c540df57660302b/Color-output.webp" alt="Curtain_Red Color NTC 重建"></a><figcaption>NTC 重建</figcaption></figure>
 </div>
 
-![Curtain_Red 的无 NTC 与 NTC 采样对照，以及相同过滤方式的重建误差](https://oss.kiiye9697.cn/portfolio/ntc/85316876744d5169/Curtain_Red-sampling-comparison.svg)
+![Curtain_Red 的无 NTC 与 NTC 采样对照，以及相同过滤方式的重建误差](https://oss.kiiye9697.cn/portfolio/ntc/860490de4c9cf381/Curtain_Red-sampling-comparison.svg)
 
 #### Floor / Color
 
@@ -161,7 +176,7 @@ A/B 页面使用同一路径逐帧导出的两段画面，拖动条只改变两�
 <figure style="margin:0"><a href="https://oss.kiiye9697.cn/portfolio/ntc/65332ec9dfd44cd8/Color-output.webp"><img loading="lazy" decoding="async" width="640" height="640" style="width:100%;height:auto" src="https://oss.kiiye9697.cn/portfolio/ntc/ded43a3c3cb200bf/Color-output.webp" alt="Floor Color NTC 重建"></a><figcaption>NTC 重建</figcaption></figure>
 </div>
 
-![Floor 的无 NTC 与 NTC 采样对照，以及相同过滤方式的重建误差](https://oss.kiiye9697.cn/portfolio/ntc/f11f12412bc354c8/Floor-sampling-comparison.svg)
+![Floor 的无 NTC 与 NTC 采样对照，以及相同过滤方式的重建误差](https://oss.kiiye9697.cn/portfolio/ntc/51a8cbadb39d577d/Floor-sampling-comparison.svg)
 
 #### Column_A / Color
 
@@ -172,7 +187,7 @@ A/B 页面使用同一路径逐帧导出的两段画面，拖动条只改变两�
 <figure style="margin:0"><a href="https://oss.kiiye9697.cn/portfolio/ntc/0981482f32dda888/Color-output.webp"><img loading="lazy" decoding="async" width="640" height="640" style="width:100%;height:auto" src="https://oss.kiiye9697.cn/portfolio/ntc/51a494d196f89468/Color-output.webp" alt="Column_A Color NTC 重建"></a><figcaption>NTC 重建</figcaption></figure>
 </div>
 
-![Column_A 的无 NTC 与 NTC 采样对照，以及相同过滤方式的重建误差](https://oss.kiiye9697.cn/portfolio/ntc/def9c7362cb662b2/Column_A-sampling-comparison.svg)
+![Column_A 的无 NTC 与 NTC 采样对照，以及相同过滤方式的重建误差](https://oss.kiiye9697.cn/portfolio/ntc/b43d145cfda91363/Column_A-sampling-comparison.svg)
 
 ![各材质、各通道相对 Original 源图的 MSE，无 NTC 的自比较误差为零](https://oss.kiiye9697.cn/portfolio/ntc/4af3d7ec5f2f247c/channel-mse.svg)
 
