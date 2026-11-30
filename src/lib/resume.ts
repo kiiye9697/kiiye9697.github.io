@@ -180,7 +180,7 @@ export const activeProjects = [
       "完成材质烘焙、GUID 资产绑定、GPU 数据加载，以及原图卸载和恢复。",
       "提供同机位 A/B、通道差值与配对曲线；技术报告记录训练配置、调用关系和实测开销。",
     ],
-    techPosts: [{ title: "NTC 接入 Unity：贴图怎么压缩，材质怎么采样", href: "/writing/31-ntc-unity-material-texture-compression/" }],
+    techPosts: [{ title: "NTC 材质纹理压缩：原理与 Unity 实现", href: "/writing/31-ntc-unity-material-texture-compression/" }],
     links: [
       { label: "查看 A/B 展示", href: "/ntc/" },
       { label: "阅读技术报告", href: "/writing/31-ntc-unity-material-texture-compression/" },

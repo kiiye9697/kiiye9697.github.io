@@ -1,0 +1,31 @@
+/* Shared by the technical article and the standalone NTC comparison page. */
+.ntc-figure{margin:36px 0 32px;min-width:0}
+.ntc-figure img{display:block;width:100%;height:auto;max-height:none!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+.ntc-figure a{display:block;min-width:0;text-decoration:none}
+.ntc-figure figcaption{font-size:13px;line-height:1.8;color:#a0ac9b;margin-top:18px}
+.ntc-flow-columns{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:38px;align-items:start}
+.ntc-stage-label{font-size:16px!important;line-height:1.5!important;color:#dce2d7;margin:0 0 20px!important}
+.ntc-stage-label span{display:block;font-size:12px;color:#97a394;margin-top:5px;font-variant-numeric:tabular-nums}
+.ntc-map-set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 12px}
+.ntc-map-set a:last-child{grid-column:1/-1;width:calc(50% - 6px)}
+.ntc-map-set img{aspect-ratio:1;object-fit:contain}
+.ntc-map-set span,.ntc-latent-set span,.ntc-scene-pair span{display:block;margin-top:7px;font-size:11px;line-height:1.4;color:#a0ac9b}
+.ntc-shared{position:relative;padding:0 5px}
+.ntc-shared::before,.ntc-shared::after{content:'→';position:absolute;top:47%;color:#97a394;font-size:20px}
+.ntc-shared::before{left:-28px}.ntc-shared::after{right:-28px}
+.ntc-latent-set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ntc-latent-set img{aspect-ratio:1;object-fit:contain}
+.ntc-figure-note{font-size:11px!important;line-height:1.7!important;color:#97a394;margin:12px 0!important}
+.ntc-figure .ntc-network{margin:28px 0 4px!important}
+.ntc-scene-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ntc-scene-pair img{aspect-ratio:16/9;object-fit:contain}
+@media(max-width:700px){
+ .ntc-flow-columns{grid-template-columns:1fr 1fr;gap:28px 20px}
+ .ntc-shared{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 22px;padding:20px 0 0;border-top:1px solid #344137}
+ .ntc-shared .ntc-stage-label{grid-column:1/-1}
+ .ntc-shared .ntc-figure-note{grid-column:1/-1}
+ .ntc-shared .ntc-network{grid-column:2;grid-row:2/4;margin:0!important}
+ .ntc-shared::before,.ntc-shared::after{display:none}
+ .ntc-stage-label{font-size:15px!important}.ntc-scene-pair{grid-template-columns:1fr}
+ .ntc-figure{margin:28px 0}
+}

@@ -1,32 +1,40 @@
 ---
-title: "NTC 接入 Unity：贴图怎么压缩，材质怎么采样"
+title: "NTC 材质纹理压缩：原理与 Unity 实现"
 course: "图形工程 · 神经纹理压缩"
 source: "https://research.nvidia.com/labs/rtr/neural_texture_compression/"
 project: "ntc-texture-compression"
 order: 31
 ---
 
-我把 NTC 接到了 Unity URP 的材质采样里。颜色、法线、金属度等贴图先一起压缩成 `.ntc`，渲染时再按需要的位置解码，得到的通道继续交给 URP Lit 计算光照。
+## Introduction
 
-离线训练使用 NVIDIA RTXNTC。我主要做 Unity 这一侧：提取材质输入、组织烘焙任务、绑定资产、加载 GPU 数据，以及 Shader 里的解码和过滤。[A/B 展示页](/ntc/)保留了同机位画面，可以先看效果，再往下看代码如何接起来。
+本项目将神经纹理压缩（Neural Texture Compression，NTC）接入 Unity URP 的材质纹理访问。颜色、法线、金属度等通道联合压缩为 `.ntc`，运行时按纹理位置解码，重建结果进入 URP Lit 的光照计算。
 
-## NTC 的基本原理
+离线训练采用 NVIDIA RTXNTC。本项目实现材质输入提取、烘焙调度、资产绑定、GPU 资源管理及 Shader 解码与过滤。[A/B 展示页](/ntc/)提供同机位画面对照，本文分别说明算法表示、Unity 调用链路与测量结果。
 
-一组 PBR 贴图描述的是同一个表面。比如同一条接缝，可能同时出现在颜色、法线和光滑度里。NTC 让这些通道共享一份特征网格和解码网络，训练时一起拟合。
+## KeyWords
+
+Neural Texture Compression；Material Textures；Random Access；Latent Features；Unity URP；PBR。
+
+## Method
+
+同一表面的 PBR 通道具有相关结构，例如颜色、法线与光滑度中的接缝及材质边界。NTC 使用共享特征网格和解码网络，联合拟合这些通道。
 
 采样时，输入纹理位置和 mip，读出附近特征，再结合位置编码与 LOD 运行网络，得到这个位置的材质通道。
 
 训练反复比较输出与原图，调整特征和权重。运行时只执行解码，所以每次纹理访问会多做一些计算。后面的测量记录了这条实现的帧耗和内存开销。
 
+<figure class="ntc-figure ntc-material-flow" data-ntc-model="d8c798734790a5304d35d755fecdcf1bf7f72dc136cebc85c97ac3f7a1faeac8"><div class="ntc-flow-columns"><div><p class="ntc-stage-label">原始 PBR 通道</p><div class="ntc-map-set"><a href="https://oss.kiiye9697.cn/portfolio/ntc/b129ee894f25c71e/Color-input.webp" aria-label="BaseColor 原图完整贴图"><img src="https://oss.kiiye9697.cn/portfolio/ntc/e6e1c6d9640cfbd9/Color-input.webp" alt="Curtain_Red BaseColor 原图" width="640" height="640" loading="lazy" decoding="async"><span>BaseColor</span></a><a href="https://oss.kiiye9697.cn/portfolio/ntc/da5a85a1e42efe16/Normal-input.webp" aria-label="Normal 原图完整贴图"><img src="https://oss.kiiye9697.cn/portfolio/ntc/86b774a7d8ef4214/Normal-input.webp" alt="Curtain_Red Normal 原图" width="640" height="640" loading="lazy" decoding="async"><span>Normal</span></a><a href="https://oss.kiiye9697.cn/portfolio/ntc/1da1b4c3d79de709/Metalness-input.webp" aria-label="Metalness 原图完整贴图"><img src="https://oss.kiiye9697.cn/portfolio/ntc/92716085dbb21f8c/Metalness-input.webp" alt="Curtain_Red Metalness 原图" width="640" height="640" loading="lazy" decoding="async"><span>Metalness</span></a><a href="https://oss.kiiye9697.cn/portfolio/ntc/9be03009a6d109f3/Smoothness-input.webp" aria-label="Smoothness 原图完整贴图"><img src="https://oss.kiiye9697.cn/portfolio/ntc/7785b26d570b1ace/Smoothness-input.webp" alt="Curtain_Red Smoothness 原图" width="640" height="640" loading="lazy" decoding="async"><span>Smoothness</span></a><a href="https://oss.kiiye9697.cn/portfolio/ntc/4226473620d8a226/AO-input.webp" aria-label="AO 原图完整贴图"><img src="https://oss.kiiye9697.cn/portfolio/ntc/c2a22dc5d8ddd8d8/AO-input.webp" alt="Curtain_Red AO 原图" width="640" height="640" loading="lazy" decoding="async"><span>AO</span></a></div></div><div class="ntc-shared"><p class="ntc-stage-label">共享表示 <span>2.02 MiB .ntc</span></p><div class="ntc-latent-set"><a href="https://oss.kiiye9697.cn/portfolio/ntc/5c5272d87eba8d91/latent-0.png"><img src="https://oss.kiiye9697.cn/portfolio/ntc/57b9379e3c01f48d/latent-0.webp" alt="Curtain_Red latent 0 的前三分量伪彩预览" width="160" height="160" loading="lazy" decoding="async"><span>latent 0</span></a><a href="https://oss.kiiye9697.cn/portfolio/ntc/32488f021e8aa815/latent-1.png"><img src="https://oss.kiiye9697.cn/portfolio/ntc/643d71a43699151a/latent-1.webp" alt="Curtain_Red latent 1 的前三分量伪彩预览" width="160" height="160" loading="lazy" decoding="async"><span>latent 1</span></a><a href="https://oss.kiiye9697.cn/portfolio/ntc/1e3435658da06501/latent-2.png"><img src="https://oss.kiiye9697.cn/portfolio/ntc/56f731febe63c3f5/latent-2.webp" alt="Curtain_Red latent 2 的前三分量伪彩预览" width="160" height="160" loading="lazy" decoding="async"><span>latent 2</span></a></div><p class="ntc-figure-note">实际特征预览 · 每层前三分量伪彩</p><img class="ntc-network" src="/images/ntc/ntc-network.svg?v=c9ac3d89ad" alt="Unity 解码网络层宽 48、64、48、32、16；连线节点为结构示意" width="294" height="200" loading="lazy" decoding="async"><p class="ntc-figure-note">特征 + UV / LOD → 整组材质通道</p></div><div><p class="ntc-stage-label">NTC 重建</p><div class="ntc-map-set"><a href="https://oss.kiiye9697.cn/portfolio/ntc/fb7e89ea48163ec1/Color-output.webp" aria-label="BaseColor 重建完整贴图"><img src="https://oss.kiiye9697.cn/portfolio/ntc/7c540df57660302b/Color-output.webp" alt="Curtain_Red BaseColor NTC 重建" width="640" height="640" loading="lazy" decoding="async"><span>BaseColor</span></a><a href="https://oss.kiiye9697.cn/portfolio/ntc/6c7249e0a66a0a42/Normal-output.webp" aria-label="Normal 重建完整贴图"><img src="https://oss.kiiye9697.cn/portfolio/ntc/66245a915546628f/Normal-output.webp" alt="Curtain_Red Normal NTC 重建" width="640" height="640" loading="lazy" decoding="async"><span>Normal</span></a><a href="https://oss.kiiye9697.cn/portfolio/ntc/8d71e5c933de5008/Metalness-output.webp" aria-label="Metalness 重建完整贴图"><img src="https://oss.kiiye9697.cn/portfolio/ntc/18d31fc11336a87d/Metalness-output.webp" alt="Curtain_Red Metalness NTC 重建" width="640" height="640" loading="lazy" decoding="async"><span>Metalness</span></a><a href="https://oss.kiiye9697.cn/portfolio/ntc/0bc19a34803f635f/Smoothness-output.webp" aria-label="Smoothness 重建完整贴图"><img src="https://oss.kiiye9697.cn/portfolio/ntc/9836f1922000c848/Smoothness-output.webp" alt="Curtain_Red Smoothness NTC 重建" width="640" height="640" loading="lazy" decoding="async"><span>Smoothness</span></a><a href="https://oss.kiiye9697.cn/portfolio/ntc/d37f19f055536af9/AO-output.webp" aria-label="AO 重建完整贴图"><img src="https://oss.kiiye9697.cn/portfolio/ntc/1e4ec3f4b12d3424/AO-output.webp" alt="Curtain_Red AO NTC 重建" width="640" height="640" loading="lazy" decoding="async"><span>AO</span></a></div></div></div><figcaption>图 1. Curtain_Red 的配对通道与实际 latent 预览，来自同一份解码模型。通道图可打开完整图；网络连线仅示意层间连接。</figcaption></figure>
+
 ### 误差指标怎么读
 
 MSE 是像素差值的平方平均数，越小越接近原图。PSNR 将同一误差换成 dB，越高越好。本页将像素缩放到 0～1：MSE 为 0.0001 时，PSNR 为 40dB，均方根误差约为 2.55/255。
 
-差值图把像素差异放大 8 倍，亮处表示偏差较大。看图时我会多留意高光和材质边界：法线或光滑度的一点变化，可能比颜色里的同等误差更明显。
+差值图将像素差异放大 8 倍，亮度表示偏差大小。法线和光滑度误差会改变高光与材质边界，因此逐通道指标需要与最终光照结果一起分析。
 
 训练时可以提高某些通道的 loss 权重，让优化器更重视它们。PSNR 则用来统计还原误差，二者各有用途。
 
-## Unity 案例的实现
+## Implementation
 
 ### 从原始贴图到运行时材质
 
@@ -49,6 +57,8 @@ Unity 材质及贴图
 纹理组用源材质的 GUID 与 local ID 建立身份，场景保存 Renderer 和材质槽的资产引用。移动资源文件后仍可找到对应组。每组还保存原材质的恢复路径、Direct 材质模板和各贴图的 wrap、filter、aniso、mip bias；UV 变换沿用 URP/Lit 共用 BaseMap ST 的约定。
 
 ### 烘焙与训练参数
+
+<figure class="report-figure ntc-figure"><a href="/images/ntc/ntc-training.svg?v=9a02aa4511" aria-label="查看完整示意图"><img src="/images/ntc/ntc-training.svg?v=9a02aa4511" width="980" height="390" alt="图 2. 训练中同时优化特征与网络。下方为配套 SDK 默认阶段阈值，与历史训练曲线分开记录。" loading="lazy" decoding="async"></a><figcaption>图 2. 训练中同时优化特征与网络。下方为配套 SDK 默认阶段阈值，与历史训练曲线分开记录。</figcaption></figure>
 
 烘焙窗口当前的参数如下。
 
@@ -91,15 +101,21 @@ ntc-cli --loadManifest manifest.json -g -c -S 100000 -b 16 --gdeflate off -D -o 
 4. 依次执行四层网络，并在隐藏层复现量化与 HGELUClamp。
 5. 返回 16 个输出槽，再按布局取出材质需要的通道。
 
+<figure class="report-figure ntc-figure"><a href="/images/ntc/ntc-decode.svg?v=e6605d876b" aria-label="查看完整示意图"><img src="/images/ntc/ntc-decode.svg?v=e6605d876b" width="980" height="345" alt="图 3. 当前 Unity 解码器的数据路径。一次显式 texel 访问返回整组通道。" loading="lazy" decoding="async"></a><figcaption>图 3. 当前 Unity 解码器的数据路径。一次显式 texel 访问返回整组通道。</figcaption></figure>
+
 INT8 描述的是权重存储与隐藏层的数值约定。当前可移植 HLSL 路径把 INT8 权重展开成 float 做点积，没有接入 Tensor Core 或 cooperative vector 指令。
 
 `LoadMaterialTexel` 对应显式 texel/mip 访问，一次推理返回整组通道。`SampleMaterialTextures` 在其外处理过滤、颜色空间与材质语义，返回 `NtcMaterialSamples`。因此双线性过滤需要重建邻近四个 texel；三线性还需要两个 mip。各向异性会进一步增加采样次数。采样约定相同的 BaseColor、Normal、Mask、AO 共用一次过滤结果，约定不同的贴图分别访问。
 
-最初让每个 corner、mip 和材质角色各自展开网络，会生成很多重复 Shader 代码，首次驱动编译很重。我把它们改成循环内共用一个解码调用点。绘制时仍要完成相应次数的推理，整场景开销见后面的数据。
+早期实现分别展开每个 corner、mip 和材质角色的网络，产生了大量重复 Shader 代码，增加首次驱动编译成本。当前实现通过循环共用一个解码调用点；过滤所需的推理次数保持不变。整场景开销见 Results。
 
 latent 在支持采样与线性过滤时使用 BGRA4 16-bit 存储，否则展开成 RGBA32。展开只改变 GPU 存储，每个 4-bit 值按相同特征顺序还原。运行时显存应按实际创建的格式统计，不能直接用 `.ntc` 文件大小替代。
 
+<figure class="report-figure ntc-figure"><a href="/images/ntc/ntc-filtering.svg?v=2f75b6768b" aria-label="查看完整示意图"><img src="/images/ntc/ntc-filtering.svg?v=2f75b6768b" width="1000" height="305" alt="图 4. 双线性与三线性过滤的 texel 重建次数；相同采样约定的材质角色复用过滤结果。" loading="lazy" decoding="async"></a><figcaption>图 4. 双线性与三线性过滤的 texel 重建次数；相同采样约定的材质角色复用过滤结果。</figcaption></figure>
+
 ### Shader 的调用位置
+
+<figure class="report-figure ntc-figure"><a href="/images/ntc/ntc-urp.svg?v=60b8eaaa0f" aria-label="查看完整示意图"><img src="/images/ntc/ntc-urp.svg?v=60b8eaaa0f" width="980" height="340" alt="图 5. NTC 在 URP 中的调用位置：纹理访问、SurfaceData 和光照计算。" loading="lazy" decoding="async"></a><figcaption>图 5. NTC 在 URP 中的调用位置：纹理访问、SurfaceData 和光照计算。</figcaption></figure>
 
 Forward 路径的调用关系是：
 
@@ -144,9 +160,11 @@ Direct 材质准备好后，可解除对应原材质的引用，再调用 `Resou
 
 当前 Direct 接入标准 URP/Lit 的不透明与 Alpha Clip Metallic 材质。透明、视差、Specular 工作流、detail、clear coat、纹理 emission 等组使用原材质。Sponza 示例包含 24 组，其中 22 组使用 Direct，2 组保留原材质。
 
-## 画面与测量
+## Results
 
 A/B 页面使用同一路径逐帧导出的两段画面，拖动条只改变两幅画面的可见区域。固定机位向前移动 1.5m，16 秒、30fps；相机、打光、曝光及后处理保持一致。录像用于查看重建效果，帧耗由独立 Player 测量。
+
+<figure class="ntc-figure"><div class="ntc-scene-pair"><a href="/ntc/#viewer"><img src="https://oss.kiiye9697.cn/portfolio/ntc/7fcfa689f84fba49/original.webp" alt="Unity Sponza 同机位 Original 原材质" width="1280" height="720" loading="lazy" decoding="async"><span>Original 原材质</span></a><a href="/ntc/#viewer"><img src="https://oss.kiiye9697.cn/portfolio/ntc/833d9742db6670bd/ntc-direct.webp" alt="Unity Sponza 同机位 NTC Direct" width="1280" height="720" loading="lazy" decoding="async"><span>NTC Direct</span></a></div><figcaption>图 6. Unity 录制的同机位画面。左为原材质，右为 NTC Direct；点击进入可拖动的 A/B 对比。</figcaption></figure>
 
 通道示例保留输入、重建和差值图，以及逐通道 PSNR。浏览器先加载缩略图，放大时加载无损通道图。图片、视频和原始数据使用内容哈希 URL 通过 OSS/CDN 分发。
 
@@ -219,7 +237,7 @@ Unity 2021.3.33f1、Windows x64、D3D12、RTX 5080；相机输出为 960×540 �
 抓帧单独执行。留存的 Original 帧包含 492 个 draw、8 个 dispatch，Direct 帧包含 482 个 draw、8 个 dispatch；原始 `.rdc` 与运行日志保存在本地。公开附件保留[逐轮结果](https://oss.kiiye9697.cn/portfolio/ntc/54b908fc0bbb49e0/performance-trials.csv)、[逐帧数据](https://oss.kiiye9697.cn/portfolio/ntc/a50969c34ff457d5/performance-frames.csv)、[测量方法](https://oss.kiiye9697.cn/portfolio/ntc/92f22a9683cc6012/performance-method.json)和[前后截图误差](https://oss.kiiye9697.cn/portfolio/ntc/f8883cede98e7e9c/render-comparison.json)。
 
 
-## 展示与分析工具
+## Tools
 
 | 工具 | 输入与输出 | 用途 |
 | --- | --- | --- |
@@ -231,8 +249,12 @@ Unity 2021.3.33f1、Windows x64、D3D12、RTX 5080；相机输出为 960×540 �
 | `Run-NtcBenchmark.ps1` | 独立 Player → 帧样本、内存、截图与可选 `.rdc` | 性能与内存对照 |
 | `Analyze-NtcCapture.py` | `.rdc` → draw/dispatch 耗时、纹理列表、Shader 反汇编 | 定位具体 GPU 成本 |
 
-## 参考
+## References
+
+### Paper & Talk
 
 算法起点是 Vaidyanathan 等人的 SIGGRAPH 2023 论文 [Random-Access Neural Compression of Material Textures](https://research.nvidia.com/labs/rtr/neural_texture_compression/)。论文提出联合压缩材质贴图并支持随机访问的表示；本文的容器、网络布局和量化流程以配套 [NVIDIA RTXNTC](https://github.com/NVIDIA-RTX/RTXNTC) 与 [RTXNTC-Library](https://github.com/NVIDIA-RTX/RTXNTC-Library) 实现为准。
+
+### Other Posts
 
 显存采集使用 Windows [IDXGIAdapter3::QueryVideoMemoryInfo](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_4/nf-dxgi1_4-idxgiadapter3-queryvideomemoryinfo) 的进程用量；抓帧分析使用 [RenderDoc](https://github.com/baldurk/renderdoc)。
