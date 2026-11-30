@@ -1,5 +1,5 @@
 ---
-title: "Signed Heat Method：原理与三维 SDF 烘焙实现"
+title: "基于SHM方法的SDF烘焙工具"
 course: "SDF 研究笔记"
 source: "https://github.com/kiiye9697/SDF-Generator"
 project: "sdf-baker"
@@ -24,14 +24,10 @@ SHM 可用于曲面域与三维体积域。曲面域求解沿表面到源曲线�
 
 两类问题具有相同的扩散、归一化和积分流程，但使用不同的空间离散。下文的联络拉普拉斯公式用于说明曲面域方法；工具中的三维卷积与网格积分单独列于 Implementation。
 
-```text
-有向曲线、曲面或带法线点云
-  → 扩散法向量
-  → 归一化为单位方向场
-  → 用 Poisson 方程拟合标量场
-  → 处理零空间与等值面约束
-  → 广义有符号距离
-```
+<figure class="report-figure">
+<a href="/images/shm/shm-algorithm.svg" aria-label="查看完整示意图"><img src="/images/shm/shm-algorithm.svg" alt="SHM 算法的四个阶段：有向源、向量扩散、归一化与距离恢复" width="820" height="1020" loading="lazy" decoding="async" /></a>
+<figcaption>图 1. 以二维圆形源说明 SHM 的中间量。扩散向量具有不同模长；归一化后仅保留方向，随后通过梯度拟合恢复标量场。</figcaption>
+</figure>
 
 对于开曲面，函数符号表示由输入方向与求解约束确定的两侧。缺损区域的重建结果受源法线、扩散范围及等值面约束共同影响。
 
@@ -84,20 +80,27 @@ $$\min_\phi \int \|\nabla\phi-Y\|^2$$
 
 [下载 Windows x64 工具（1.0.3，ZIP）](https://oss.kiiye9697.cn/portfolio/sdf/41c818eccd3e316f/SDFGenerator-1.0.3-win64.zip)，解压后运行 `SDF Generator.exe`。
 
-```text
-加载 OBJ / PLY / OFF / STL / PC
-  → 检查几何、法线和烘焙参数
-  → SHM 或三角距离参考后端
-  → float32 规则体积 + JSON 元数据
-  → 零等值面、体积和切片预览
-  → DDS / KTX 体积纹理
-```
+<figure class="report-figure">
+<a href="/images/shm/shm-baking-pipeline.svg" aria-label="查看完整示意图"><img src="/images/shm/shm-baking-pipeline.svg" alt="网格与点云输入、SHM 和三角距离后端、体积预览及导出的数据流" width="820" height="990" loading="lazy" decoding="async" /></a>
+<figcaption>图 2. 工具的三维烘焙流程。点云进入 SHM 后端；网格可选择 SHM 或三角距离参考后端。两条路径输出相同布局的体积。</figcaption>
+</figure>
 
 ### 输入几何与法线处理
 
 三维 SHM 后端基于 `nzfeng/signed-heat-3d` 的 `SignedHeatGridSolver`。网格输入使用面片法向信息；点云输入使用逐点法线构建有向源项。
 
 对于未提供法线的点云，工具可启用 kNN-PCA 估计：在局部邻域内构造位置协方差矩阵，取最小特征值对应的特征向量作为法线。法线符号由其与全局质心指向当前采样点的向量之间的点积确定，使估计方向朝向质心外侧。这一启发式判据对凹形结构及包含多个连通分量的点云不保证法线方向的一致性。
+
+<figure class="report-figure">
+<a href="/images/shm/shm-point-normals.svg" aria-label="查看完整示意图"><img src="/images/shm/shm-point-normals.svg" alt="kNN-PCA 法线估计及基于全局质心的符号选择" width="820" height="670" loading="lazy" decoding="async" /></a>
+<figcaption>图 3. 点云法线预处理。PCA 确定局部法线轴，质心判据进一步选择符号；输入已有法线时保留输入方向。</figcaption>
+</figure>
+
+设邻域均值为 $\bar p$，局部协方差矩阵可写为：
+
+$$C=\sum_{j\in\mathcal N(i)}(p_j-\bar p)(p_j-\bar p)^T$$
+
+取 $C$ 的最小特征值对应的单位特征向量 $n_i$。设全局质心为 $c$，当 $n_i\cdot(p_i-c)<0$ 时翻转法线符号。
 
 三角距离参考后端计算到最近三角形的距离，并通过射线交点奇偶性判定符号。该参考适用于闭合网格；对于开口或破损网格，射线分类结果依赖几何缺口。两个后端采用相同的体积布局，支持逐体素及等值面对照。
 
@@ -106,6 +109,11 @@ $$\min_\phi \int \|\nabla\phi-Y\|^2$$
 Yukawa 卷积对源几何建立空间分桶，仅累加截断范围内的贡献。卷积支持 Vulkan compute，GPU 路径不可用时回退至 CPU。距离截断引入远场近似；Kahan 求和用于降低浮点累加误差。
 
 默认积分路径使用共轭梯度法（CG）求解无约束 Poisson 系统，随后对源上的平均函数值进行平移。工具另提供用于快速预览的贪心积分。施加 ZeroSet 约束的 KKT 路径对应另一类约束系统；本文实验采用默认 CG 路径。
+
+<figure class="report-figure">
+<a href="/images/shm/shm-numerical-pipeline.svg" aria-label="查看完整示意图"><img src="/images/shm/shm-numerical-pipeline.svg" alt="三维 SHM 默认数值路径：空间分桶、Yukawa 卷积、归一化、CG 积分与均值平移" width="820" height="1000" loading="lazy" decoding="async" /></a>
+<figcaption>图 4. 当前工具采用的默认 SHM 路径。卷积可由 GPU 或 CPU 执行，积分使用 CG，常数偏移由源上均值确定。</figcaption>
+</figure>
 
 ### 体积布局与导出
 
@@ -138,6 +146,8 @@ Yukawa 卷积对源几何建立空间分桶，仅累加截断范围内的贡献�
 实验输入为包含 960 个三角形的球体，两个后端的原生输出分辨率均为 $32^3$。图中在相同空间坐标采样 $z=0$ 切片，并线性插值至相同显示网格；颜色表示有符号距离，黑线表示零等值线。
 
 ![三角距离参考、SHM 与二者的绝对差值](https://oss.kiiye9697.cn/portfolio/sdf/b15bfa165c5a8592/sdf-slice-comparison.webp)
+
+图 5. 球体距离切片对照。左、中分别为参考后端与 SHM 结果，右侧为同坐标采样的绝对差值。
 
 SHM 采用 CG 积分，扩散系数设为 1，卷积在 CPU 上执行。两种结果均表现为球体内部为负、外部为正，零等值线位置存在偏移。右侧绝对差值图展示相同采样位置上的距离偏差。
 

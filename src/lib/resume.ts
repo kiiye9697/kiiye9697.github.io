@@ -246,7 +246,7 @@ export const activeProjects = [
     category: "research",
     eyebrow: "Research",
     status: "Completed",
-    title: "SDF Baker：网格距离场烘焙工具",
+    title: "基于SHM方法的SDF烘焙工具",
     showcaseHref: "/writing/23-signed-heat-method/",
     showcaseLabel: "阅读实现",
     summary: "基于 Signed Heat Method，将网格或带法线点云烘焙成距离体积。支持切片与零等值面预览，可导出 RAW、DDS 和 KTX。",
@@ -259,7 +259,7 @@ export const activeProjects = [
       "Yukawa 卷积支持 Vulkan compute 和 CPU 回退；后台烘焙期间可以查看阶段进度和取消任务。",
       "默认使用无约束 Poisson 积分；文章说明它与 ZeroSet 硬约束的区别，以及分辨率、编码和预览的选择。",
     ],
-    techPosts: [{ title: "Signed Heat Method：原理与三维 SDF 烘焙实现", href: "/writing/23-signed-heat-method/" }],
+    techPosts: [{ title: "基于SHM方法的SDF烘焙工具", href: "/writing/23-signed-heat-method/" }],
     links: [
       { label: "下载 Windows 工具", href: sdfMedia["SDFGenerator-1.0.3-win64.zip"].url },
       { label: "GitHub 仓库", href: "https://github.com/kiiye9697/SDF-Generator" },
