@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
-import { profile } from "../lib/resume";
+import { profile, activeProjects } from "../lib/resume";
 import { getWritingSlug } from "../lib/slugs";
 
 const notes = (await getCollection("writing")).sort(
@@ -11,7 +11,9 @@ const notes = (await getCollection("writing")).sort(
 
 const notesWithCover = notes.map((note) => {
   const imgMatch = note.body.match(/!\[.*?\]\((https:\/\/[^)]+)\)/);
-  return { note, cover: imgMatch ? imgMatch[1] : null };
+  const project = activeProjects.find(project => project.slug === note.data.project);
+  if (note.data.project && !project) throw new Error(`Unknown writing project: ${note.data.project}`);
+  return { note, cover: project?.cover || (imgMatch ? imgMatch[1] : null), coverAlt: project?.coverAlt || "" };
 });
 
 const courseGroups = notesWithCover.reduce<Record<string, typeof notesWithCover>>((acc, item) => {
@@ -45,9 +47,9 @@ const courseGroups = notesWithCover.reduce<Record<string, typeof notesWithCover>
           description={`${items.length} 篇`}
         />
         <div class="article-grid">
-          {items.map(({ note, cover }) => (
+          {items.map(({ note, cover, coverAlt }) => (
             <a class="article-card reveal" data-note-title={note.data.title} href={`/writing/${getWritingSlug(note.id)}/`}>
-              {cover && <img src={cover} alt="" loading="lazy" />}
+              {cover && <img src={cover} alt={coverAlt} loading="lazy" />}
               <span class="card-label">{note.data.course}</span>
               <h3>{note.data.title}</h3>
             </a>

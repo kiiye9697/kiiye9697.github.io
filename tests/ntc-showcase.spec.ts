@@ -32,7 +32,7 @@ test('portfolio NTC card opens the showcase directly', async ({ page }) => {
   await page.goto('/portfolio/', { waitUntil: 'domcontentloaded' });
   const card=page.locator('.gallery-study').filter({hasText:'NTC 材质纹理压缩与 Unity 接入'});
   await expect(card).toHaveAttribute('href','/ntc/');
-  await expect(card.locator('img')).toHaveAttribute('alt',/NTC.*项目预览/);
+  await expect(card.locator('img')).toHaveAttribute('alt',/NTC.*实际画面/);
   await card.click();
   await expect(page).toHaveURL(/\/ntc\/$/);
   await expect(page.locator('h1')).toHaveText('NTC 材质纹理压缩');

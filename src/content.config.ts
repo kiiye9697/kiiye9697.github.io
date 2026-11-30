@@ -6,6 +6,7 @@ const writing = defineCollection({
     title: z.string(),
     course: z.string(),
     source: z.string().optional(),
+    project: z.string().optional(),
     order: z.number().default(0),
   }),
 });

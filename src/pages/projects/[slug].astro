@@ -38,11 +38,11 @@ const display = galleryProjects.find((item) => item.slug === project.slug);
       <figure class="gallery-detail-image">
         <img
           src={project.cover}
-          alt={`${project.title} 渲染效果`}
+          alt={project.coverAlt || `${project.title} 渲染效果`}
           fetchpriority="high"
         />
         <figcaption>
-          {project.title} / {project.tags[0]}
+          {project.coverCaption || `${project.title} / ${project.tags[0]}`}
         </figcaption>
       </figure>
     )}
