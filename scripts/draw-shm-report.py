@@ -2,6 +2,8 @@
 from pathlib import Path
 from math import sin, cos, pi, hypot, exp
 from html import escape
+import hashlib
+import re
 
 OUT = Path(__file__).resolve().parents[1] / 'public/images/shm'
 PAPER, DIM, LINE = '#dce2d7', '#97a394', '#415046'
@@ -141,4 +143,13 @@ s+=txt(899,138,'φ',36,LIME,'middle',True)+txt(899,173,'− φ̄Γ',23,DIM,'midd
 for x,title,detail,formula in [(109,'空间分桶','邻域截断','r ≤ rcut'),(327,'Yukawa 卷积','CPU / Vulkan','X'),(534,'归一化','保留向量方向','Y'),(752,'Poisson 积分','共轭梯度法','∇φ ≈ Y'),(899,'均值平移','确定零值偏移','φ̄Γ → 0')]:
     s+=txt(x,288,title,21,PAPER,'middle')+txt(x,320,detail,17,DIM,'middle')+txt(x,362,formula,23,CYAN if x<750 else LIME,'middle',True)
 save('shm-numerical-pipeline.svg','默认 SHM 数值路径',1000,390,s)
+
+# Public SVGs are cached by browsers; update every article reference by content.
+article = OUT.parents[2] / 'src/content/writing/23-signed-heat-method.md'
+body = article.read_text(encoding='utf-8')
+for asset in OUT.glob('*.svg'):
+    digest = hashlib.sha256(asset.read_bytes()).hexdigest()[:10]
+    url = '/images/shm/' + asset.name
+    body = re.sub(re.escape(url) + r'(?:\?v=[a-zA-Z0-9]+)?', url + '?v=' + digest, body)
+article.write_text(body, encoding='utf-8', newline='\n')
 print('Generated five explanatory SVGs.')

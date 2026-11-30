@@ -25,7 +25,7 @@ SHM 可用于曲面域与三维体积域。曲面域求解沿表面到源曲线�
 两类问题具有相同的扩散、归一化和积分流程，但使用不同的空间离散。下文的联络拉普拉斯公式用于说明曲面域方法；工具中的三维卷积与网格积分单独列于 Implementation。
 
 <figure class="report-figure">
-<a href="/images/shm/shm-algorithm.svg" aria-label="查看完整示意图"><picture><source media="(max-width: 600px)" srcset="/images/shm/shm-algorithm-mobile.svg" width="500" height="745" /><img src="/images/shm/shm-algorithm.svg" alt="同一条闭合曲线的有向法线、扩散向量、单位方向场和距离等值线示意" width="1000" height="375" loading="lazy" decoding="async" /></picture></a>
+<a href="/images/shm/shm-algorithm.svg?v=ef1422198c" aria-label="查看完整示意图"><picture><source media="(max-width: 600px)" srcset="/images/shm/shm-algorithm-mobile.svg?v=fe557a9e50" width="500" height="745" /><img src="/images/shm/shm-algorithm.svg?v=ef1422198c" alt="同一条闭合曲线的有向法线、扩散向量、单位方向场和距离等值线示意" width="1000" height="375" loading="lazy" decoding="async" /></picture></a>
 <figcaption>图 1. 二维闭合曲线的算法示意。源法线扩散至求解域，经归一化构成目标梯度方向，再通过积分恢复标量场。右图以等值线示意距离结构，绿色曲线表示零等值线。</figcaption>
 </figure>
 
@@ -81,7 +81,7 @@ $$\min_\phi \int \|\nabla\phi-Y\|^2$$
 [下载 Windows x64 工具（1.0.3，ZIP）](https://oss.kiiye9697.cn/portfolio/sdf/41c818eccd3e316f/SDFGenerator-1.0.3-win64.zip)，解压后运行 `SDF Generator.exe`。
 
 <figure class="report-figure">
-<a href="/images/shm/shm-baking-pipeline.svg" aria-label="查看完整示意图"><img src="/images/shm/shm-baking-pipeline.svg" alt="网格与点云输入、SHM 和三角距离后端、体积预览及导出的数据流" width="1040" height="480" loading="lazy" decoding="async" /></a>
+<a href="/images/shm/shm-baking-pipeline.svg?v=81143a2dba" aria-label="查看完整示意图"><img src="/images/shm/shm-baking-pipeline.svg?v=81143a2dba" alt="网格与点云输入、SHM 和三角距离后端、体积预览及导出的数据流" width="1040" height="480" loading="lazy" decoding="async" /></a>
 <figcaption>图 2. 工具的三维烘焙流程。点云进入 SHM 后端；网格可选择 SHM 或三角距离参考后端。两条路径输出相同布局的体积。</figcaption>
 </figure>
 
@@ -92,7 +92,7 @@ $$\min_\phi \int \|\nabla\phi-Y\|^2$$
 对于未提供法线的点云，工具可启用 kNN-PCA 估计：在局部邻域内构造位置协方差矩阵，取最小特征值对应的特征向量作为法线。法线符号由其与全局质心指向当前采样点的向量之间的点积确定，使估计方向朝向质心外侧。这一启发式判据对凹形结构及包含多个连通分量的点云不保证法线方向的一致性。
 
 <figure class="report-figure">
-<a href="/images/shm/shm-point-normals.svg" aria-label="查看完整示意图"><img src="/images/shm/shm-point-normals.svg" alt="局部邻域的 PCA 法线轴与相对全局质心的法线符号选择" width="1000" height="420" loading="lazy" decoding="async" /></a>
+<a href="/images/shm/shm-point-normals.svg?v=1b6ad8e692" aria-label="查看完整示意图"><img src="/images/shm/shm-point-normals.svg?v=1b6ad8e692" alt="局部邻域的 PCA 法线轴与相对全局质心的法线符号选择" width="1000" height="420" loading="lazy" decoding="async" /></a>
 <figcaption>图 3. 点云法线预处理。PCA 确定局部法线轴，质心判据进一步选择符号；输入已有法线时保留输入方向。</figcaption>
 </figure>
 
@@ -111,7 +111,7 @@ Yukawa 卷积对源几何建立空间分桶，仅累加截断范围内的贡献�
 默认积分路径使用共轭梯度法（CG）求解无约束 Poisson 系统，随后对源上的平均函数值进行平移。工具另提供用于快速预览的贪心积分。施加 ZeroSet 约束的 KKT 路径对应另一类约束系统；本文实验采用默认 CG 路径。
 
 <figure class="report-figure">
-<a href="/images/shm/shm-numerical-pipeline.svg" aria-label="查看完整示意图"><img src="/images/shm/shm-numerical-pipeline.svg" alt="空间分桶的邻域查询、衰减卷积核、单位方向场、Poisson 积分与均值平移示意" width="1000" height="390" loading="lazy" decoding="async" /></a>
+<a href="/images/shm/shm-numerical-pipeline.svg?v=4140d57ccb" aria-label="查看完整示意图"><img src="/images/shm/shm-numerical-pipeline.svg?v=4140d57ccb" alt="空间分桶的邻域查询、衰减卷积核、单位方向场、Poisson 积分与均值平移示意" width="1000" height="390" loading="lazy" decoding="async" /></a>
 <figcaption>图 4. 当前工具采用的默认 SHM 路径。卷积可由 GPU 或 CPU 执行，积分使用 CG，常数偏移由源上均值确定。</figcaption>
 </figure>
 
