@@ -1,0 +1,17 @@
+{
+  "sdf-slice-comparison.webp": {
+    "url": "https://oss.kiiye9697.cn/portfolio/sdf/b15bfa165c5a8592/sdf-slice-comparison.webp",
+    "sha256": "b15bfa165c5a859255bf800600fe8b3c9dbf88884ba79f3be5159824d229c2e4",
+    "bytes": 66436
+  },
+  "sdf-cover.webp": {
+    "url": "https://oss.kiiye9697.cn/portfolio/sdf/726dd5c10c869e4f/sdf-cover.webp",
+    "sha256": "726dd5c10c869e4fb4df7c3eddaf900b72d0ad7908f25bce015b309e9840e36f",
+    "bytes": 27588
+  },
+  "SDFGenerator-1.0.3-win64.zip": {
+    "url": "https://oss.kiiye9697.cn/portfolio/sdf/41c818eccd3e316f/SDFGenerator-1.0.3-win64.zip",
+    "sha256": "41c818eccd3e316f928e0ad80a0497a10cc5a9c3426023803313ddfff49beb2b",
+    "bytes": 5142551
+  }
+}

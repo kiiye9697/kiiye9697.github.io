@@ -84,7 +84,7 @@ const studies = galleryProjects.filter((p) => p.displayMode === "study");
     <div class="gallery-catalogue">
       {(compact ? studies.slice(0, 3) : studies).map((project, index) => (
         <a href={project.showcaseHref || `/projects/${project.slug}/`} class:list={["gallery-study", { "gallery-study-preview": !!project.showcaseHref }]} data-enter>
-          {project.showcaseHref && <img class="gallery-study-cover" src={project.cover} width="960" height="540" alt="NTC 材质纹理压缩：Unity Sponza 场景" loading="lazy" decoding="async" />}
+          {project.showcaseHref && <img class="gallery-study-cover" src={project.cover} width="960" height="540" alt={`${project.title} 项目预览`} loading="lazy" decoding="async" />}
           <span class="gallery-micro">
             {String(featured.length + index + 1).padStart(2, "0")} /{" "}
             {project.eyebrow}
@@ -93,7 +93,7 @@ const studies = galleryProjects.filter((p) => p.displayMode === "study");
           <p>{project.summary}</p>
           <div>
             <span>{project.tags.slice(0, 3).join(" / ")}</span>
-            <span>{project.showcaseHref ? "查看 A/B →" : "↗"}</span>
+            <span>{project.showcaseHref ? `${project.showcaseLabel || "查看项目"} →` : "↗"}</span>
           </div>
         </a>
       ))}

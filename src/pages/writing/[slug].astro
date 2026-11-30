@@ -16,15 +16,16 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const isRenderFormer = getWritingSlug(entry.id) === '30-renderformer-study';
+const isEngineering = ['23-signed-heat-method','31-ntc-unity-material-texture-compression'].includes(getWritingSlug(entry.id));
 ---
 
 <BaseLayout title={`${entry.data.title} | ${profile.name}`} description={`${entry.data.course} 技术笔记`}>
-  <article class:list={["page-shell article-shell", { "renderformer-article": isRenderFormer }]}>
+  <article class:list={["page-shell article-shell", { "renderformer-article": isRenderFormer, "engineering-article": isEngineering }]}>
     <header class="article-hero">
       <a class="text-link" href="/writing/">← 返回技术帖</a>
       <span class="card-label">{entry.data.course}</span>
       <h1>{entry.data.title}</h1>
-      {entry.data.source && <p>{isRenderFormer ? <a href={entry.data.source}>论文项目主页 ↗</a> : `Source: ${entry.data.source}`}</p>}
+      {entry.data.source && <p>{isRenderFormer || isEngineering ? <a href={entry.data.source}>{entry.data.source.includes('github.com') ? '工程源码 ↗' : '论文项目主页 ↗'}</a> : `Source: ${entry.data.source}`}</p>}
     </header>
 
     <div class="article-body">
@@ -33,7 +34,7 @@ const isRenderFormer = getWritingSlug(entry.id) === '30-renderformer-study';
       </div>
       {tocHeadings.length > 0 && (
         <aside class="article-toc">
-          <details open>
+          <details open={!isEngineering}>
             <summary>目录</summary>
             <ul>
               {tocHeadings.map((h) => (
@@ -50,6 +51,20 @@ const isRenderFormer = getWritingSlug(entry.id) === '30-renderformer-study';
 </BaseLayout>
 
 <style>
+  .engineering-article{width:min(1180px,calc(100% - 32px));min-width:0}
+  .engineering-article .article-hero{padding-block:40px 24px}
+  .engineering-article .article-hero h1{max-width:26em;font-size:clamp(28px,3.4vw,42px);line-height:1.45;font-weight:600;letter-spacing:0}
+  .engineering-article .article-hero p{font-size:13px}
+  .engineering-article .article-content{box-sizing:border-box;min-width:0;max-width:100%;padding:24px 0 0;border:0;border-top:1px solid var(--line);background:transparent;box-shadow:none;overflow-wrap:anywhere}
+  .engineering-article .article-content :global(p),.engineering-article .article-content :global(li){line-height:1.9;font-size:15px}
+  .engineering-article .article-content :global(h2){font-size:23px;line-height:1.5}
+  .engineering-article .article-content :global(h3){font-size:19px;line-height:1.5}
+  .engineering-article .article-content :global(img){width:100%;height:auto;margin:20px 0;box-shadow:none;border:0}
+  .engineering-article .article-content :global(pre){min-width:0;max-width:100%;box-sizing:border-box;font-size:12px}
+  .engineering-article .article-content :global(details){margin:24px 0;border:1px solid var(--line);padding:14px;border-radius:4px;min-width:0}
+  .engineering-article .article-content :global(summary){cursor:pointer;font-size:14px}
+  .engineering-article .article-toc{min-width:0}
+  @media(max-width:1000px){.engineering-article .article-body{display:flex;flex-direction:column;min-width:0}.engineering-article .article-content,.engineering-article .article-toc{width:100%;box-sizing:border-box}.engineering-article .article-toc{order:-1;position:static}.engineering-article .article-hero{padding-top:24px}}
   .renderformer-article{max-width:1080px}
   .renderformer-article .article-hero{padding-block:56px 32px}
   .renderformer-article .article-hero h1{font-family:'Noto Sans SC Variable',sans-serif;font-weight:650;font-size:clamp(30px,4.2vw,48px);line-height:1.4;letter-spacing:-.035em;max-width:22em}

@@ -46,7 +46,7 @@ const display = galleryProjects.find((item) => item.slug === project.slug);
         </figcaption>
       </figure>
     )}
-    {project.showcaseHref && <a class="gallery-text-link" href={project.showcaseHref}>查看同机位 A/B 对比 →</a>}
+    {project.showcaseHref && <a class="gallery-text-link" href={project.showcaseHref}>{project.showcaseLabel || "查看项目"} →</a>}
     <section class="gallery-detail-section">
       <h2>01 / 项目要点</h2>
       <ul>

@@ -1,4 +1,5 @@
 import ntcMedia from "./ntc-media.json";
+import sdfMedia from "./sdf-media.json";
 
 export const profile = {
   name: "Kiiye9697",
@@ -168,6 +169,7 @@ export const activeProjects = [
     status: "Ongoing",
     title: "NTC 材质纹理压缩与 Unity 接入",
     showcaseHref: "/ntc/",
+    showcaseLabel: "查看 A/B",
     summary: "在 Unity URP 中接入神经纹理压缩。拖动分割线查看原材质与 NTC 的同机位效果，逐组检查颜色、法线和表面参数的还原。",
     cover: ntcMedia["cover.webp"].url,
     tags: ["Unity URP", "Neural Texture Compression", "HLSL", "PBR"],
@@ -241,14 +243,16 @@ export const activeProjects = [
     category: "research",
     eyebrow: "Research",
     status: "Completed",
-    title: "SDF Baker — Signed Heat Method 工程化复现",
-    summary: "基于 SIGGRAPH 2024 论文（Feng & Crane），将 Signed Heat Method 从 Python 原型落地为可独立分发的 Windows 桌面应用，支持 2D 图像与 3D 网格/点云输入，产出游戏引擎可直接载入的体积纹理（DDS/KTX）。",
-    cover: "/images/portfolio/portfolio-graphics.svg",
+    title: "SDF Baker：网格距离场烘焙工具",
+    showcaseHref: "/writing/23-signed-heat-method/",
+    showcaseLabel: "阅读实现",
+    summary: "基于 Signed Heat Method，将网格或带法线点云烘焙成距离体积。支持切片与零等值面预览，可导出 RAW、DDS 和 KTX。",
+    cover: sdfMedia["sdf-cover.webp"].url,
     tags: ["SDF", "SHM", "C++", "Vulkan", "Eigen"],
     highlights: [
-      "2D 域实现 4 种算法（暴力法 / Saito EDT / 8SSEDT / SHM 2D），3D 域包装 signed-heat-3d，支持点云、开曲面、自相交网格。",
-      "GPU Vulkan compute 加速 Yukawa 卷积（空间哈希截断 + binning），CPU 自动回退。",
-      "Step 3 从 KKT 鞍点 LU 分解降级为 CG 解无约束泊松方程，64³ 从 >120s 降至 ~1.3s。",
+      "二维提供暴力 EDT、Meijster EDT、8SSEDT 和 SHM；三维包装 signed-heat-3d，并提供三角距离参考后端。",
+      "Yukawa 卷积支持 Vulkan compute 和 CPU 回退；后台烘焙期间可以查看阶段进度和取消任务。",
+      "默认使用无约束 Poisson 积分；文章说明它与 ZeroSet 硬约束的区别，以及分辨率、编码和预览的选择。",
     ],
     links: [
       { label: "GitHub 仓库", href: "https://github.com/kiiye9697/SDF-Generator" },
