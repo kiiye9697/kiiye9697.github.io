@@ -229,7 +229,7 @@ export const activeProjects = [
     ],
     links: [
       { label: "GTAO 技术贴", href: "/writing/24-gtao-implementation/" },
-      { label: "NTC 贴图压缩与 A/B 对比", href: "/ntc/" },
+      { label: "GitHub 工程（私有）", href: "https://github.com/kiiye9697/Classic-Sponza-URP-Portfolio" },
       { label: "返回项目列表", href: "/projects/#portfolio" },
     ],
     techPosts: [

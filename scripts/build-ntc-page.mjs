@@ -44,7 +44,7 @@ let html=await fs.readFile(templatePath,'utf8');
 html=html.replace('__REVIEW_DATA__',JSON.stringify(report).replaceAll('<','\\u003c'));
 html=html.replace('<title>NTC · A/B</title>','<title>NTC 材质纹理压缩 · 孙浩然</title><meta name="description" content="Unity URP 神经纹理压缩：同机位 A/B、输入输出原理图、通道画质、训练曲线、插值误差和训练参数。">');
 if(!preview)html=html.replace('<style>',`<link rel="preconnect" href="${new URL(url('cover.webp')).origin}" crossorigin><style>`);
-html=html.replace('<main>','<main><nav class="project-nav" aria-label="项目导航"><a href="/portfolio/">← 作品集</a><span class="spacer"></span><a href="#viewer">画面对比</a><a href="#materials">材质数据</a><a href="#principle">原理</a><a href="#case">实现</a><a href="https://github.com/kiiye9697/NTCinUnity">源码 ↗</a></nav>');
+html=html.replace('<main>','<main><nav class="project-nav" aria-label="项目导航"><a href="/portfolio/#ntc-texture-compression">← 作品集</a><span class="spacer"></span><a href="#viewer">画面对比</a><a href="#materials">材质数据</a><a href="#principle">原理</a><a href="#case">实现</a><a href="https://github.com/kiiye9697/NTCinUnity">源码 ↗</a></nav>');
 html=html.replace('preload="auto"','preload="metadata"').replace('preload="auto"','preload="metadata"');
 for(const name of ['Original','NTC-Direct'])html=html.replace(`media/${name}.mp4?range=1`,url(`media/${name}.mp4`));
 for(const name of ['original','ntc-direct'])html=html.replaceAll(`media/${name}.png`,url(`media/${name}.webp`));

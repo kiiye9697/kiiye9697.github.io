@@ -240,6 +240,9 @@
   font-weight: 400;
   margin-bottom: 12px;
 }
+.gallery-feature-links{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:18px;align-items:center}
+.gallery-feature-links a{font-size:12px;line-height:1.7;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+.gallery-feature-links a:focus-visible{outline:1px solid currentColor;outline-offset:5px}
 .gallery-art-caption p {
   font-size: 13px;
   line-height: 1.9;

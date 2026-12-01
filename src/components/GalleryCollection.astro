@@ -37,17 +37,19 @@ const studies = galleryProjects.filter((p) => p.displayMode === "study");
       <a
         class="gallery-artwork"
         data-glass
-        href={`/projects/${project.slug}/`}
+        href={project.showcaseHref || `/projects/${project.slug}/`}
         aria-label={`查看 ${project.title}`}
       >
         <img
           src={project.cover}
-          alt={`${project.title} 作品展示`}
-          fetchpriority="high"
+          alt={project.coverAlt || `${project.title} 作品展示`}
+          fetchpriority={index === 0 ? "high" : "auto"}
+          loading={index === 0 ? "eager" : "lazy"}
+          decoding="async"
         />
         <span class="gallery-glass-edge" aria-hidden="true"></span>
         <span class="gallery-image-link">
-          探索作品 <span aria-hidden="true">↗</span>
+          {project.showcaseLabel || "探索作品"} <span aria-hidden="true">↗</span>
         </span>
       </a>
       <div class="gallery-art-caption">
@@ -57,6 +59,12 @@ const studies = galleryProjects.filter((p) => p.displayMode === "study");
         <div>
           <h3>{project.title}</h3>
           <p>{project.summary}</p>
+          <nav class="gallery-feature-links" aria-label={`${project.title} 相关入口`}>
+            <a href={`/projects/${project.slug}/`}>项目介绍 ↗</a>
+            {project.links.filter(link => !link.label.startsWith("返回")).map(link => (
+              <a href={link.href}>{link.label} ↗</a>
+            ))}
+          </nav>
         </div>
         <span class="gallery-micro">{project.status}</span>
       </div>

@@ -16,12 +16,26 @@ const featuredEntries: GalleryEntry[] = [
     slug: "classic-sponza-urp",
     displayLines: ["Classic", "Sponza."],
   },
+  {
+    mode: "featured",
+    slug: "ntc-texture-compression",
+    displayLines: ["NTC", "Materials."],
+  },
+  {
+    mode: "featured",
+    slug: "sdf-baker",
+    displayLines: ["Heat", "Method."],
+  },
 ];
 const featuredSlugs = new Set(
   featuredEntries.flatMap((entry) =>
     entry.mode === "featured" ? [entry.slug] : [],
   ),
 );
+export function getPortfolioHref(slug: string) {
+  if (!featuredSlugs.has(slug)) return "/portfolio/#research";
+  return `/portfolio/#${slug === "classic-sponza-urp" ? "portfolio" : slug}`;
+}
 export const galleryEntries: GalleryEntry[] = [
   ...featuredEntries,
   ...activeProjects

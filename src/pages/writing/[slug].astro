@@ -3,6 +3,7 @@ import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { profile, activeProjects } from "../../lib/resume";
 import { getWritingSlug } from "../../lib/slugs";
+import { getPortfolioHref } from "../../lib/gallery";
 import "../../styles/ntc-report.css";
 
 export async function getStaticPaths() {
@@ -31,7 +32,7 @@ const download = project?.links.find(link => link.label.startsWith('下载'));
       <span class="card-label">{entry.data.course}</span>
       <h1>{entry.data.title}</h1>
       {project && <nav class="article-project-links" aria-label="相关作品">
-        <a href="/portfolio/#research">← 作品集</a>
+        <a href={getPortfolioHref(project.slug)}>← 作品集</a>
         <a href={`/projects/${project.slug}/`}>项目介绍</a>
         {project.showcaseHref && project.showcaseHref !== articleHref && <a href={project.showcaseHref}>{project.showcaseLabel} →</a>}
         {download && <a href={download.href}>{download.label} ↓</a>}
