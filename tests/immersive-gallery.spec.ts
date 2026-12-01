@@ -15,18 +15,18 @@ test("echo signal runs in view and pauses offscreen", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("personal gallery filters planned themes without creating fake entries", async ({ page }) => {
+test("curated gallery filters photography and game imagery", async ({ page }) => {
   await page.goto("/gallery/");
-  await expect(page.locator(".place-reservation:visible")).toHaveCount(3);
-  await expect(page.locator(".place-reservation a")).toHaveCount(0);
+  await expect(page.locator(".photo-entry:visible")).toHaveCount(6);
+  await expect(page.locator(".photo-entry .photo-open")).toHaveCount(6);
   await page.getByRole("button", { name: "游戏世界", exact: true }).click();
-  await expect(page.locator(".place-reservation:visible")).toHaveCount(2);
-  await expect(page.locator("[data-filter-status]")).toContainText("2 个预留展位");
+  await expect(page.locator(".photo-entry:visible")).toHaveCount(4);
+  await expect(page.locator("[data-filter-status]")).toContainText("4 幅图像");
   await page.getByRole("button", { name: "现实地点", exact: true }).click();
-  await expect(page.locator(".place-reservation:visible")).toHaveCount(1);
-  await expect(page.locator(".place-reservation:visible")).toContainText("安菲尔德体育场");
+  await expect(page.locator(".photo-entry:visible")).toHaveCount(2);
+  await expect(page.locator(".photo-entry:visible").first()).toContainText("安菲尔德");
   await page.getByRole("button", { name: "全部", exact: true }).click();
-  await expect(page.locator(".place-reservation:visible")).toHaveCount(3);
+  await expect(page.locator(".photo-entry:visible")).toHaveCount(6);
   await page.goto("/echoes/");
   await expect(page.locator(".echo-empty")).toContainText("暂时还没有发布碎碎念");
   await expect(page.locator(".echo-feed article")).toHaveCount(0);
@@ -52,8 +52,8 @@ test("new collections remain readable with JavaScript disabled", async ({ browse
   const context = await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:740}});
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4321/gallery/');
-  await expect(page.locator('.place-reservation')).toHaveCount(3);
-  await expect(page.locator('.place-reservation').first()).toBeVisible();
+  await expect(page.locator('.photo-entry')).toHaveCount(6);
+  await expect(page.locator('.photo-entry').first()).toBeVisible();
   await page.locator('.nav-links a[href="/echoes/"]').click();
   await expect(page.locator('.echo-empty')).toBeVisible();
   await context.close();

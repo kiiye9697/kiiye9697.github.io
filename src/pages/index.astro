@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import VortexShowcase from "../components/VortexShowcase.astro";
-import GlassShowcase from "../components/GlassShowcase.astro";
+import PhotoGallery from "../components/PhotoGallery.astro";
 import { getCollection } from "astro:content";
 import { getWritingSlug } from "../lib/slugs";
 import { education, experiences, profile, resumeSkills } from "../lib/resume";
@@ -85,7 +85,7 @@ const notes = (await getCollection("writing"))
         <div><p class="home-eyebrow">02 / GALLERY</p><h2 id="home-gallery-title">画廊<span aria-hidden="true">.</span></h2></div>
         <a href="/gallery/">全部画廊 <span aria-hidden="true">↗</span></a>
       </header>
-      <GlassShowcase />
+      <PhotoGallery featured />
     </section>
 
     <section class="home-notes" id="articles" aria-labelledby="home-notes-title">

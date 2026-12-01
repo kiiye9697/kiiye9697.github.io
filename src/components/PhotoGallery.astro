@@ -1,0 +1,37 @@
+---
+import { placeImages, featuredPlaces } from '../lib/places';
+import '../styles/photo-gallery.css';
+interface Props { featured?: boolean }
+const { featured = false } = Astro.props;
+const images = featured ? featuredPlaces : placeImages;
+const prefix = featured ? 'home-photo' : 'gallery-photo';
+---
+<div class:list={['photo-gallery', { 'photo-gallery-featured': featured }]} data-photo-gallery>
+  <div class="photo-grid">
+    {images.map(image => <figure class="photo-entry" data-place-category={image.category}>
+      <a class="photo-open" href={image.full} aria-label={`查看${image.title}大图`} data-photo-open data-title={image.title} data-kind={image.kind} data-dimensions={`${image.width} × ${image.height}`}>
+        <img src={image.variants['640']} srcset={`${image.variants['640']} 640w, ${image.variants['1280']} 1280w, ${image.variants['1920']} 1920w`} sizes={featured ? '(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 31vw' : '(max-width: 700px) 92vw, 46vw'} width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" />
+        <span class="photo-view">查看大图 <span aria-hidden="true">↗</span></span>
+      </a>
+      <figcaption>
+        <div class="photo-meta"><span>{image.kind}</span><span>{image.width} × {image.height}</span></div>
+        <h3>{featured ? image.place : image.title}</h3>
+        <div class="photo-credit">
+          {'authorUrl' in image ? <a href={image.authorUrl} target="_blank" rel="noopener noreferrer">{image.credit}</a> : <span>{image.credit}</span>}
+          {'licenseUrl' in image && <> · <a href={image.licenseUrl} target="_blank" rel="noopener noreferrer">{image.license}</a></>}
+          <span> · </span><a href={image.source} target="_blank" rel="noopener noreferrer">来源</a>
+          {'licenseUrl' in image && <span class="photo-changes">预览裁切 · WebP 转码</span>}
+        </div>
+      </figcaption>
+    </figure>)}
+  </div>
+  <dialog class="photo-dialog" aria-labelledby={`${prefix}-title`}>
+    <header class="photo-dialog-header"><span data-photo-counter aria-live="polite"></span><button type="button" data-photo-close aria-label="关闭大图">关闭 ×</button></header>
+    <div class="photo-dialog-image"><img alt="" /><p data-photo-loading role="status">正在加载大图…</p></div>
+    <footer class="photo-dialog-footer">
+      <div><h2 id={`${prefix}-title`}></h2><p data-photo-detail></p><div class="photo-credit" data-photo-credit></div></div>
+      <div class="photo-dialog-actions"><a data-photo-original target="_blank" rel="noopener noreferrer">原尺寸 ↗</a><button type="button" data-photo-prev aria-label="上一张">←</button><button type="button" data-photo-next aria-label="下一张">→</button></div>
+    </footer>
+  </dialog>
+</div>
+<script>import '../scripts/photo-gallery';</script>
