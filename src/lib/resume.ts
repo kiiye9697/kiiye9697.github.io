@@ -1,5 +1,6 @@
 import ntcMedia from "./ntc-media.json";
 import sdfMedia from "./sdf-media.json";
+import sponzaMedia from "./sponza-media.json";
 
 export const profile = {
   name: "Kiiye9697",
@@ -216,19 +217,23 @@ export const activeProjects = [
     eyebrow: "Rendering",
     status: "Completed",
     title: "Classic Sponza URP 渲染管线扩展",
-    summary: "基于 Unity URP，在 Classic Sponza 场景中从零实现 GTAO、SSR、TAA、体积光、Bloom、高度雾 6 个高级渲染特性。",
-    cover: "https://kiiyeblog.oss-cn-beijing.aliyuncs.com/SponzaShowcase.png",
+    summary: "Classic Sponza 的 URP 渲染实验，包含 GTAO、SSR、TAA、体积光、Bloom 与高度雾。提供 Windows 演示和同机位反射对照。",
+    cover: sponzaMedia["ClassicSponza_Portfolio.webp"].url,
+    coverAlt: "独立 Windows Player 实拍的 Sponza 拱廊、彩色灯光与地面反射",
+    coverCaption: "默认机位实拍；项目工程、Windows 演示和此图使用相同配置。",
     tags: ["Unity URP", "C#", "HLSL", "Compute Shader"],
     highlights: [
-      "GTAO：Compute Shader 实现地面真值环境光遮蔽，GBuffer 后延迟光前运行，支持多反弹 SSDO 合成与调试视图。",
-      "SSR：Hi-Z Ray Marching 屏幕空间反射，Interleaved Gradient 抖动去噪，ARGBHalf 精度，支持 Downsample 与 HitMask 调试。",
-      "TAA：Intel TAA 完整实现，Halton 序列抖动 + AABB 历史帧收紧 + 速度拒绝防残影 + 相机切换自动重置历史帧。",
+      "GTAO：Compute Shader 计算环境光遮蔽，GBuffer 后延迟光前运行，支持多反弹 SSDO 合成与调试视图。",
+      "SSR：固定步长光线步进与二分细化，按实际渲染路径读取法线，支持降采样、命中遮罩和反射结果调试。",
+      "TAA：Halton 序列抖动、AABB 历史帧约束与速度拒绝；相机切换时重置历史帧。",
       "体积光：Ray Marching + Henyey-Greenstein 相位函数各向异性散射 + 高度雾遮罩 + 降采样双边模糊。",
       "Bloom：多级金字塔泛光，Prefilter → Downsample → Upsample → Composite 四阶段管线。",
       "高度雾：后处理高度雾 + 方向光散射 + 天空盒地平线过渡 + 近距离淡出。",
     ],
     links: [
       { label: "GTAO 技术贴", href: "/writing/24-gtao-implementation/" },
+      { label: "下载 Windows 演示", href: sponzaMedia["ClassicSponzaShowcase-win64.zip"].url },
+      { label: "SSR 关闭对照图", href: sponzaMedia["ClassicSponza_SSR_Off.webp"].url },
       { label: "GitHub 工程（私有）", href: "https://github.com/kiiye9697/Classic-Sponza-URP-Portfolio" },
       { label: "返回项目列表", href: "/projects/#portfolio" },
     ],
