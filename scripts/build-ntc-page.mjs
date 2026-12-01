@@ -109,9 +109,13 @@ if(!preview){
  const figures=JSON.parse(await fs.readFile(new URL('../src/generated/ntc-figures.json',import.meta.url),'utf8'));
  const styles=await fs.readFile(new URL('../src/styles/ntc-report.css',import.meta.url),'utf8');
  const materialFigures=JSON.stringify(figures.overviewByMaterial).replaceAll('<','\\u003c');
+ const materialFigureScript=await fs.readFile(new URL('../src/scripts/ntc-material-figure.js',import.meta.url),'utf8');
+ const figureViewer=await fs.readFile(new URL('../src/scripts/ntc-figure-viewer.js',import.meta.url),'utf8');
  html=html.replace('<section class="research-section" id="reading">',`<section class="research-section" id="representation"><h2>共享表示与通道还原</h2>${figures.overview}</section><section class="research-section" id="shader-call"><h2>Unity 材质访问位置</h2>${figures.urp}<p><a href="/writing/31-ntc-unity-material-texture-compression/">技术报告：训练、解码、过滤与测量方法 →</a></p></section><section class="research-section" id="reading">`);
  html=html.replace('<section class="research-section" id="training"><h2>训练记录与参数</h2>',`<section class="research-section" id="training"><h2>训练记录与参数</h2>${figures.training}`);
- html=html.replace(figures.overview,`<div id="representationFigure">${figures.overview}</div><script>(()=>{const figures=${materialFigures};window.addEventListener('ntc-material-change',event=>{const html=figures[event.detail.name];if(html)document.getElementById('representationFigure').innerHTML=html;});})();</script>`);
+ html=html.replace(figures.overview,`<div id="representationFigure">${figures.overview}</div><script type="application/json" id="ntcMaterialFigures">${materialFigures}</script><script>${materialFigureScript}</script>`);
+ html=html.replace('</html>',`<script>${figureViewer}</script></html>`);
+ html=html.replace("document.addEventListener('keydown',e=>{if(","document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(");
  html=html.replace("['network','采样解码',m.channels[0].outputPreview||m.channels[0].output,'UV / LOD → PBR']",`['network','采样解码','${figures.assets['ntc-network']}','UV / LOD → PBR']`);
  html=html.replace('</style>',`${styles}
  .pipeline{gap:28px}.node{border:0;border-bottom:1px solid #344137;border-radius:0;background:transparent;padding:6px 10px 18px 0}.node>svg{display:none}.node strong{font-size:14px}.node[aria-pressed=true]{border-color:#c1d795}.node[aria-pressed=true] strong{color:#c1d795}.node img,.file-preview{background:transparent;border-radius:0;height:132px}.node:not(:last-child):after{right:-23px;color:#7f8c83}.stage-previews img,.texture-grid img{border:0;border-radius:0;background:transparent}.node:hover{background:transparent}.node:focus-visible{outline-offset:5px}

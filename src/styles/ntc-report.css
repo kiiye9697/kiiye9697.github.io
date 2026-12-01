@@ -19,6 +19,24 @@
 .ntc-figure .ntc-network{margin:28px 0 4px!important}
 .ntc-scene-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .ntc-scene-pair img{aspect-ratio:16/9;object-fit:contain}
+.ntc-figure .ntc-scene-pair a{cursor:pointer}
+.ntc-figure a:has(img),.ntc-figure img[role=button],.ntc-article .article-content img[role=button],.research-figure img[role=button]{cursor:zoom-in}
+.ntc-figure a:focus-visible,.ntc-figure img:focus-visible{outline:1px solid #c1d795;outline-offset:5px}
+.ntc-image-viewer{box-sizing:border-box;width:calc(100vw - 48px);max-width:1600px;height:calc(100dvh - 48px);max-height:none;padding:18px 22px;border:1px solid #415046;border-radius:0;background:#0c120f;color:#dce2d7}
+.ntc-image-viewer[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px}
+.ntc-image-viewer::backdrop{background:#040806e8}
+.ntc-image-viewer header,.ntc-image-viewer footer{display:flex;gap:16px;align-items:center;margin:0;padding:0;border:0;font-size:13px;min-width:0}
+.ntc-image-viewer header span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ntc-image-viewer button{font:inherit;color:inherit;border:1px solid #415046;background:transparent;border-radius:0;padding:6px 10px;cursor:pointer}
+.ntc-image-viewer a{color:#c1d795;font-size:12px}.ntc-zoom-status{margin:0;color:#97a394;font-size:12px;min-height:18px}
+.ntc-zoom-viewport{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;place-items:center}
+.ntc-zoom-viewport img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;margin:0;object-fit:contain}
+.ntc-zoom-viewport img[src*=".svg"]{width:100%;height:100%}
+.ntc-image-viewer.is-native .ntc-zoom-viewport{display:block}.ntc-image-viewer.is-native img{max-width:none;max-height:none}
+.ntc-image-viewer.is-native img[src*=".svg"]{width:auto;height:auto}
+.ntc-image-viewer footer{justify-content:space-between;padding-top:8px}
+.ntc-representation-status{min-height:1.7em;font-size:12px;color:#97a394;margin:0}
+@media(max-width:700px){.ntc-image-viewer{width:calc(100vw - 16px);height:calc(100dvh - 16px);padding:12px}}
 @media(max-width:700px){
  .ntc-flow-columns{grid-template-columns:1fr 1fr;gap:28px 20px}
  .ntc-shared{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 22px;padding:20px 0 0;border-top:1px solid #344137}
