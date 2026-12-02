@@ -211,7 +211,55 @@ A/B 页面使用同一路径逐帧导出的两段画面，拖动条只改变两�
 
 每组固定 2048 个采样位置、65 个横向亚像素相位，纵向相位为 0.37，seed 为 20261127。指标在存储 RGB 的 UNORM8 域计算；尺寸不同时，源图先双线性缩放到 NTC 分辨率。原始数据：[采样曲线 CSV](https://oss.kiiye9697.cn/portfolio/ntc/d017ecca8067ce71/interpolation-loss.csv)、[通道 MSE CSV](https://oss.kiiye9697.cn/portfolio/ntc/e3ac1e531ca1ee66/channel-mse.csv)。
 
-### 场景帧耗与内存
+### 阶段一：四条运行路径的 GPU 成本
+
+2026-12-02，重新构建启用 Frame Timing Stats 的独立 Player。在 RTX 5080、Unity 2021.3.33f1、D3D12、640×360 下，每条路径启动三个独立进程，每次预热 10 帧、采样 30 帧。统一限到 5 FPS，以下耗时来自 GPU 时间戳；帧率限制引入的主线程等待不计为 GPU 绘制耗时。
+
+| 运行路径 | GPU P50 / P95（ms） | 进程本地显存（MiB） | 解码纹理缓存（MiB） |
+| --- | ---: | ---: | ---: |
+| Original | 0.204 / 0.221 | 592.5 | 0 |
+| 加载时全量解码 | 0.235 / 0.250 | 2214.1 | 1500.0 |
+| 按需解码缓存 | 0.236 / 0.248 | 958.8 | 246.7 |
+| Direct | 67.061 / 85.241 | 829.5 | 0 |
+
+本轮三条 NTC 路径的 GPU 耗时和显存均高于 Original。缓存解码的绘制成本接近原材质，但会生成大块可写纹理；Direct 省去了这块缓存，却持续执行逐像素网络推理，成为当前实现的主要耗时来源。
+
+按需缓存设置了 256MiB 预算，实际驻留 10 组材质，其余 14 组因预算不足回退原材质。相对全量解码减少的约 1255MiB 进程显存包含这一回退策略的影响，不代表 24 组材质全部采用 NTC 时的节省。
+
+![四种运行路径的 GPU 时间、进程显存和解码缓存对照](https://kiiyeblog.oss-cn-beijing.aliyuncs.com/portfolio/ntc/stages/6808d59ec7e11dae/stage01-gpu-memory.svg)
+
+统计采用三次独立测试各自 P50、P95 的中位数。测试保留本机驱动缓存，未注入 RenderDoc；UE 编辑器与间歇性 Godot 任务保持运行，整卡遥测随本地记录保存。本轮整卡最高 58°C、约 170W。这组数据用于当前实现的成本定位，不与旧测试的帧间隔直接比较。
+
+现阶段的结论是：材质链路已经接通，运行成本仍需降低。`.ntc` 文件大小、运行时 GPU latent、解码缓存及回退原图分别统计，压缩文件较小不能直接推导为运行时更省显存。后续先检查缓存通道重复分配，再定位 Direct 的重复推理和过滤开销。
+
+本阶段附件：[逐次结果](https://kiiyeblog.oss-cn-beijing.aliyuncs.com/portfolio/ntc/stages/3729fc649410dd8f/stage01-trials.csv)、[逐帧数据](https://kiiyeblog.oss-cn-beijing.aliyuncs.com/portfolio/ntc/stages/f3e804bb2cd17cbc/stage01-frames.csv)、[汇总](https://kiiyeblog.oss-cn-beijing.aliyuncs.com/portfolio/ntc/stages/90d522d940975377/stage01-summary.csv)、[测量条件](https://kiiyeblog.oss-cn-beijing.aliyuncs.com/portfolio/ntc/stages/fc48618dcc0592eb/stage01-method.json)。原始日志、截图、二进制校验值及中止记录保存在本地阶段档案。
+
+### 阶段二：合并 AO 与 Mask 解码缓存
+
+阶段一的全量解码缓存占 1500MiB。当前缓存分别存储 Color RGBA8、Normal RGBA8、Mask RGBA16 和 AO RGBA8，共 20 bytes/texel。Mask 仅使用 R 通道保存 Metallic、A 通道保存 Smoothness，G 通道空闲；URP 的 OcclusionMap 从 G 通道读取 AO。
+
+本阶段将 AO 写入 Mask.G，让 MetallicGlossMap 与 OcclusionMap 共用一张缓存。Color、Normal、Metallic 和 Smoothness 的缓存精度保持不变，AO 则从单独 RGBA8 的通道改为 Mask 的 16-bit G 通道。同时处理共享引用的释放、mip 生成、显存去重统计和缓存预算预测。
+
+同一份 Player 只切换打包开关，每种布局启动三个独立进程，其余条件保持 640×360、5 FPS、预热 10 帧、采样 30 帧。
+
+| 测量 | 独立 AO 缓存 | AO 写入 Mask.G |
+| --- | ---: | ---: |
+| 完整解码缓存（MiB） | 1500.0 | 1200.0 |
+| 进程本地显存中位数（MiB） | 2207.8 | 1906.8 |
+| 256MiB 预算下驻留材质组 | 10 | 12 |
+| 因预算不足回退的材质组 | 14 | 12 |
+
+![AO 与 Mask 共用缓存前后的缓存占用及进程显存](https://kiiyeblog.oss-cn-beijing.aliyuncs.com/portfolio/ntc/stages/dda46aa13e7692a2/stage02-cache-packing.svg)
+
+完整解码缓存减少 300MiB，即 20%；进程显存中位数减少约 301MiB，即 13.6%。两种全量解码布局覆盖相同 24 组材质，failedGroups=0。预算驻留另做同机位前后检查：在相同 256MiB 上限内，驻留组数从 10 增至 12；两种覆盖率不同的预算画面不用于计算纯压缩率。
+
+打包前后截图相对同一基线的最大 RGB 字节差为 2/255，未打包布局重复截图的最大差也为 2/255。原始截图与共享缓存生命周期检查保留在本地。GPU 耗时同时记录，但本轮未打包样本波动较大，后台图形任务没有隔离，本阶段不把时间差写成神经网络加速比。
+
+这项改动默认关闭，作为[缓存布局实验分支](https://github.com/kiiye9697/NTCinUnity/tree/codex/ntc-cache-packing-20261202)保留，`Run-NtcBenchmark.ps1 -PackAoInMask` 可启用。打包后的全量解码显存仍约 1907MiB，高于 Original 的约 593MiB；它减少了一项重复分配，整体收益尚未成立。数据：[逐次结果](https://kiiyeblog.oss-cn-beijing.aliyuncs.com/portfolio/ntc/stages/24d0484751fa5b7f/stage02-trials.csv)、[汇总](https://kiiyeblog.oss-cn-beijing.aliyuncs.com/portfolio/ntc/stages/3d5edc8185a87daf/stage02-summary.csv)、[实验条件与截图差异](https://kiiyeblog.oss-cn-beijing.aliyuncs.com/portfolio/ntc/stages/e95fe308d4606bb6/stage02-method.json)。
+
+下一阶段单独定位 Direct。当前 [Direct 层评估源码](https://github.com/kiiye9697/NTCinUnity/blob/6c37a0c/unity-plugin/Shaders/NtcInference.hlsl)把 INT8 权重解包为浮点再执行点积；过滤又会对多个 texel 和 mip 调用网络。Compute 解码有独立的 DP4A 编译分支，不能把该分支的效率视为当前 Direct 的效率。实际 GPU 指令和过滤调用次数仍需分别测量。
+
+### 历史阶段：原图卸载与容器按需读取
 
 Unity 2021.3.33f1、Windows x64、D3D12、RTX 5080；相机输出为 960×540 的 RenderTexture。固定机位 `(1, 2.1, 7.5)`、Euler `(0, 199, 0)`、FOV 50，使用场景原始光照；展示录像使用前文的日光方案。前后测试包的场景、Shader 和贴图数据相同，仅替换 Runtime 程序集测试容器读取方式，并核对场景资源哈希。
 
