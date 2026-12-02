@@ -28,7 +28,7 @@ const download = project?.links.find(link => link.label.startsWith('下载'));
 <BaseLayout title={`${entry.data.title} | ${profile.name}`} description={`${entry.data.course} 技术笔记`}>
   <article class:list={["page-shell article-shell", { "renderformer-article": isRenderFormer, "engineering-article": isEngineering, "ntc-article": getWritingSlug(entry.id) === '31-ntc-unity-material-texture-compression' }]}>
     <header class="article-hero">
-      <a class="text-link" href="/writing/">← 返回技术帖</a>
+      <a class="text-link" href="/writing/">← 返回技术贴</a>
       <span class="card-label">{entry.data.course}</span>
       <h1>{entry.data.title}</h1>
       {project && <nav class="article-project-links" aria-label="相关作品">

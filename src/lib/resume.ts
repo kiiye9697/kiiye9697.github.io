@@ -28,10 +28,9 @@ export const profile = {
 
 export const navSections = [
   { id: "home", label: "首页", href: "/" },
-  { id: "portfolio", label: "作品", href: "/portfolio/" },
-  { id: "articles", label: "技术帖", href: "/writing/" },
-  { id: "gallery", label: "画廊", href: "/gallery/" },
-  { id: "echoes", label: "碎碎念", href: "/echoes/" },
+  { id: "resume", label: "简历", href: "/resume/" },
+  { id: "articles", label: "技术贴", href: "/writing/" },
+  { id: "gallery", label: "照片墙", href: "/gallery/" },
 ];
 
 export const education: {
@@ -97,7 +96,7 @@ export const writingLinks = [
     external: false,
   },
   {
-    title: "知乎技术帖",
+    title: "知乎技术贴",
     href: profile.zhihu,
     meta: "Zhihu",
     excerpt: "对外公开的技术整理入口。",
@@ -268,7 +267,7 @@ export const activeProjects = [
     links: [
       { label: "下载 Windows 工具", href: sdfMedia["SDFGenerator-1.0.3-win64.zip"].url },
       { label: "GitHub 仓库", href: "https://github.com/kiiye9697/SDF-Generator" },
-      { label: "技术帖", href: "/writing/23-signed-heat-method/" },
+      { label: "技术贴", href: "/writing/23-signed-heat-method/" },
       { label: "返回项目列表", href: "/projects/#research" },
     ],
   },
@@ -286,7 +285,7 @@ export const activeProjects = [
       "支持站内浏览、LaTeX 公式与代码块。",
     ],
     links: [
-      { label: "阅读技术帖", href: "/writing/" },
+      { label: "阅读技术贴", href: "/writing/" },
       { label: "返回项目列表", href: "/projects/#research" },
     ],
   },

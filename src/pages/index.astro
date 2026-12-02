@@ -35,8 +35,8 @@ const notes = (await getCollection("writing"))
             <p>大连理工大学 · 计算机科学与技术<br />本科在读，2028 届。</p>
             <div class="home-intro-links">
               <a href="#experience">经历 <span aria-hidden="true">↓</span></a>
-              <a href="#gallery">画廊 <span aria-hidden="true">↓</span></a>
-              <a href="/writing/">技术帖 <span aria-hidden="true">↗</span></a>
+              <a href="#gallery">照片墙 <span aria-hidden="true">↓</span></a>
+              <a href="/writing/">技术贴 <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </div>
@@ -82,16 +82,16 @@ const notes = (await getCollection("writing"))
 
     <section class="home-gallery" id="gallery" aria-labelledby="home-gallery-title">
       <header class="home-section-heading">
-        <div><p class="home-eyebrow">02 / GALLERY</p><h2 id="home-gallery-title">画廊<span aria-hidden="true">.</span></h2></div>
-        <a href="/gallery/">全部画廊 <span aria-hidden="true">↗</span></a>
+        <div><p class="home-eyebrow">02 / GALLERY</p><h2 id="home-gallery-title">Gallary<span aria-hidden="true">.</span></h2></div>
+        <a href="/gallery/">全部照片 <span aria-hidden="true">↗</span></a>
       </header>
       <PhotoGallery featured />
     </section>
 
     <section class="home-notes" id="articles" aria-labelledby="home-notes-title">
       <header class="home-section-heading">
-        <div><p class="home-eyebrow">03 / WRITING</p><h2 id="home-notes-title">技术帖<span aria-hidden="true">.</span></h2></div>
-        <a href="/writing/">全部技术帖 <span aria-hidden="true">↗</span></a>
+        <div><p class="home-eyebrow">03 / WRITING</p><h2 id="home-notes-title">技术贴<span aria-hidden="true">.</span></h2></div>
+        <a href="/writing/">全部技术贴 <span aria-hidden="true">↗</span></a>
       </header>
       <div class="home-note-layout">
         <div class="home-note-context">
@@ -112,7 +112,7 @@ const notes = (await getCollection("writing"))
 
     <div class="home-closing">
       <span>{profile.name} / 孙浩然</span>
-      <div><a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a><a href="/echoes/">碎碎念 ↗</a></div>
+      <div><a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a></div>
     </div>
   </div>
 </BaseLayout>

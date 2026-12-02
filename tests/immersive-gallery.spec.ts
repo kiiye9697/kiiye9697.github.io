@@ -54,7 +54,7 @@ test("new collections remain readable with JavaScript disabled", async ({ browse
   await page.goto('http://127.0.0.1:4321/gallery/');
   await expect(page.locator('.photo-entry')).toHaveCount(6);
   await expect(page.locator('.photo-entry').first()).toBeVisible();
-  await page.locator('.nav-links a[href="/echoes/"]').click();
+  await page.goto('http://127.0.0.1:4321/echoes/');
   await expect(page.locator('.echo-empty')).toBeVisible();
   await context.close();
 });
