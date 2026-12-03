@@ -16,6 +16,7 @@ const featuredEntries: GalleryEntry[] = [
     slug: "classic-sponza-urp",
     displayLines: ["Classic", "Sponza."],
   },
+  { mode: "featured", slug: "anfield-3dgs", displayLines: ["Anfield", "Stadium."] },
   {
     mode: "featured",
     slug: "ntc-texture-compression",

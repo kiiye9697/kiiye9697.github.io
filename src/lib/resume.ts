@@ -1,3 +1,4 @@
+import anfieldMedia from "./anfield-media.json";
 import ntcMedia from "./ntc-media.json";
 import sdfMedia from "./sdf-media.json";
 import sponzaMedia from "./sponza-media.json";
@@ -162,6 +163,30 @@ export const projectCategories = [
 ];
 
 export const activeProjects = [
+  {
+    slug: "anfield-3dgs",
+    category: "portfolio",
+    eyebrow: "3D Gaussian Splatting",
+    status: "Completed",
+    title: "安菲尔德 · 3DGS 球场漫游",
+    showcaseHref: "/anfield/",
+    showcaseLabel: "进入球场",
+    summary: "从完整球场模型采集多视角图像，训练可自由观察的高斯场景。沿看台和草坪探索安菲尔德，也可以回到训练时的相机位置。",
+    cover: anfieldMedia["cover.webp"].url,
+    coverAlt: "安菲尔德球场的 3DGS 训练结果，展示红色看台、顶棚与草坪",
+    coverCaption: "3DGS 实际画面；基于 2017 年球场模型，固定日光照明。",
+    tags: ["3DGS", "gsplat", "Blender", "WebGL"],
+    highlights: [
+      "保留完整球场几何和原有贴图，修正透明度，并调整金属、混凝土与顶棚的材质表现。",
+      "使用 224 个训练视角，另留 16 个独立视角检查还原效果。",
+      "浏览器支持旋转、平移、缩放、机位切换及采集原图查看；开场由真实高斯点聚成球场。",
+    ],
+    links: [
+      { label: "进入交互展示", href: "/anfield/" },
+      { label: "观看漫游视频", href: anfieldMedia["tour.mp4"].url },
+      { label: "原始球场模型 · Igniz", href: "https://3dwarehouse.sketchup.com/model/9b7885dd-fa2f-466e-a59c-f65bab95acb0/Anfield-Stadium-New-Main-Stand" },
+    ],
+  },
   {
     slug: "ntc-texture-compression",
     category: "portfolio",

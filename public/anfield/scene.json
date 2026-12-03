@@ -1,0 +1,5 @@
+{
+  "model": "./assets/anfield.ksplat",
+  "evaluation": "./assets/evaluation.json",
+  "points": "./assets/point-preview.bin"
+}

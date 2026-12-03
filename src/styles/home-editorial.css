@@ -380,3 +380,13 @@
   .home-intro-visual { order: 2; margin-top: 8px; }
   .home-intro-facts { order: 3; margin-top: 14px; }
 }
+
+.home-anfield{margin-top:46px;border-top:1px solid var(--home-rule);padding-top:28px}
+.home-anfield>a{display:block;position:relative;overflow:hidden;background:#131913;border-radius:3px}
+.home-anfield img{display:block;width:100%;height:auto;aspect-ratio:2.1;object-fit:cover}
+.home-anfield>a>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:32px;background:linear-gradient(transparent 30%,#08110ce6)}
+.home-anfield span{font-size:10px;letter-spacing:2px;color:#d9e1d3}
+.home-anfield h2{font-size:clamp(26px,4vw,48px);font-weight:500;line-height:1.4;margin:6px 0}
+.home-anfield p{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:#c7d0c0}
+.home-anfield b{font-weight:500;color:var(--home-accent);white-space:nowrap}
+@media(max-width:650px){.home-anfield img{aspect-ratio:1.25}.home-anfield>a>div{padding:20px}.home-anfield p{font-size:11px}}

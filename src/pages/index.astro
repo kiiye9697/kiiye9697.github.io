@@ -1,4 +1,5 @@
 ---
+import anfieldMedia from "../lib/anfield-media.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import VortexShowcase from "../components/VortexShowcase.astro";
 import PhotoGallery from "../components/PhotoGallery.astro";
@@ -48,6 +49,13 @@ const notes = (await getCollection("writing"))
         <span>Unity / Unreal / Houdini</span>
         <a href="/resume/">查看完整简历 <span aria-hidden="true">↗</span></a>
       </div>
+    </section>
+
+    <section class="home-anfield" aria-label="安菲尔德球场交互展示">
+      <a href="/anfield/">
+        <img src={anfieldMedia["cover.webp"].url} width="1920" height="1080" alt="安菲尔德球场 3DGS 实际渲染" loading="lazy" />
+        <div><span>3D GAUSSIAN SPLATTING</span><h2>走进安菲尔德。</h2><p>自由漫游球场，查看训练机位。<b>进入球场 ↗</b></p></div>
+      </a>
     </section>
 
     <section class="home-experience" id="experience" aria-labelledby="experience-title">
