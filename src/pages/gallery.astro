@@ -1,4 +1,5 @@
 ﻿---
+import champions from "../lib/champions.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { placeImages } from "../lib/places";
 import PhotoGallery from "../components/PhotoGallery.astro";
@@ -16,6 +17,13 @@ const entries = (await getCollection("places", ({data}) => !data.draft)).sort((a
         <p>安菲尔德的看台，天际的群山，与无尽的星海。<br />实景摄影与官方游戏图像，点击查看大图。</p>
     </div>
   </header>
+  <section class="champions-wall" id="champions" aria-labelledby="champions-title">
+    <header><div><small>ANFIELD · 25 MAY 2025</small><h2 id="champions-title">冠军之日</h2></div>
+      <a href="https://www.liverpoolfc.com/news/video-and-photos-liverpool-lift-premier-league-trophy-anfield">摄影来源 · Liverpool FC ↗</a></header>
+    <div class="champions-prints">{champions.map((photo) => (
+      <figure><a href={photo.src}><img src={photo.thumb} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" /></a><figcaption>{photo.alt}</figcaption></figure>
+    ))}</div>
+  </section>
   <div class="place-filters" role="group" aria-label="画廊分类">
     <button type="button" data-filter="all" aria-pressed="true">全部</button>
     <button type="button" data-filter="travel" aria-pressed="false">现实地点</button>
@@ -47,3 +55,16 @@ if (status) status.textContent = `显示${button.textContent} · ${count} 幅图
 }));
 </script>
 
+
+<style>
+.champions-wall {scroll-margin-top:100px;margin:32px 0 64px;color:#312826;background:#f4efe4;padding:clamp(16px,3vw,40px);}
+.champions-wall header {display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:22px;}
+.champions-wall h2 {font-size:clamp(30px,4vw,52px);color:inherit;margin:4px 0 0;}
+.champions-wall small,.champions-wall header a {color:#733140;font:12px/1.5 var(--font-mono,monospace);}
+.champions-prints {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,2vw,24px);}
+.champions-prints figure {margin:0;grid-column:span 2;}
+.champions-prints figure:nth-child(-n+2){grid-column:span 3;}
+.champions-prints img {width:100%;height:auto;display:block;}
+.champions-prints figcaption {font-size:13px;color:#4c4441;padding-top:8px;}
+@media(max-width:600px){.champions-prints{grid-template-columns:repeat(2,minmax(0,1fr))}.champions-prints figure,.champions-prints figure:nth-child(-n+2){grid-column:span 1}.champions-prints figure:first-child{grid-column:1/-1}}
+</style>

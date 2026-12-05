@@ -1,0 +1,42 @@
+[
+  {
+    "src": "/images/lfc-champions.webp",
+    "thumb": "/images/champions/squad-thumb.webp",
+    "alt": "全队在安菲尔德看台前与奖杯合影",
+    "width": 1920,
+    "height": 1280,
+    "source": "https://images.ctfassets.net/rm6ms1yxue4m/5ab8VPIccUfzwHo8xpsK0R/413526bc19b1681a197eab0d9c964e4d/pl-trophy-lift-25052025-101_a1723e76b60b707a5ed83abab06b2bee.jpg"
+  },
+  {
+    "src": "/images/champions/lift.webp",
+    "thumb": "/images/champions/lift-thumb.webp",
+    "alt": "红色缎带与烟花中的捧杯时刻",
+    "width": 1920,
+    "height": 1280,
+    "source": "https://images.ctfassets.net/rm6ms1yxue4m/6wYXMfF7ocJa4G5ttb6TJe/f097865c52470d6ab41425476b420148/pl-trophy-lift-25052025-12_e82ac33dfae6fc35d307e37f8f9d0133.jpg"
+  },
+  {
+    "src": "/images/champions/medals.webp",
+    "thumb": "/images/champions/medals-thumb.webp",
+    "alt": "球员戴着奖牌围坐在奖杯旁",
+    "width": 1920,
+    "height": 1280,
+    "source": "https://images.ctfassets.net/rm6ms1yxue4m/70pVG1GEYQRNhVsIvmJHrj/26248dd901b9cc9cc83c6015dd617bc0/pl-trophy-lift-25052025-b_499ae947e1f34c07200a03bbcc7cec2f.jpg"
+  },
+  {
+    "src": "/images/champions/pitch.webp",
+    "thumb": "/images/champions/pitch-thumb.webp",
+    "alt": "范戴克在球场上高举冠军奖杯",
+    "width": 1920,
+    "height": 1280,
+    "source": "https://images.ctfassets.net/rm6ms1yxue4m/1jH5bpnjshUvm6ZLYttvrI/ac035ae5c22a3b80eb4508a247315a51/pl-trophy-lift-25052025-l_dddca61f6c5364243ddc1c3706700fcd.jpg"
+  },
+  {
+    "src": "/images/champions/stage.webp",
+    "thumb": "/images/champions/stage-thumb.webp",
+    "alt": "庆典舞台与两侧升起的烟火",
+    "width": 1920,
+    "height": 1280,
+    "source": "https://images.ctfassets.net/rm6ms1yxue4m/4egX942FFZuscixY6Ryxuo/a887d9b1f03fa939d4556803a38659a0/pl-trophy-lift-25052025-ac_394742ef0a0d72eee3dba198616a561e.jpg"
+  }
+]

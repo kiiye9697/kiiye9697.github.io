@@ -47,3 +47,10 @@
 - 归档：无源码引用的 `home-editorial.css` 和 `EchoSignal.astro` 移入 `_archive/legacy-styles/`；`echo.css` 仍被 BaseLayout 引用，保留。
 - 测试适配新版首页和作品集结构、标题及页尾，保留导航、PDF、锚点、机构徽标和图片检查。测试预览改用 4322 端口，避免干扰已有 4321 服务。
 - 第一轮完整复测 28 通过、1 失败：自然转场等待浏览器事件超时；同轮转场遮罩检查通过。再次完整运行 `npm.cmd run test:site` 退出 0，29 passed（7.6 分钟）；此前转场超时未复现，存在间歇性风险。
+
+## 2026-12-05 · 个人站视觉更新
+
+首页改用 Classic Sponza 实机图与暗部遮罩，动效尊重减少动态偏好。安菲尔德独立漫游从作品集移至页脚。学校与工作室标识分别取自[大工校徽说明](https://www.dlut.edu.cn/info/1364/35309.htm)、[光子官网导航原图](https://image.lightspeed-studios.com/byXBcPzu/index/images/logo.png)、[网易雷火官网页脚原图](https://nie.res.netease.com/comm/NIE_copyRight/images/leihuo.2.png)。实验室经历使用所属学校校徽。
+
+首页顶部站名改为隐者留名。首次进站桌面沿用 stack.jpg，手机竖屏使用 back.jpg。冠军之日相册含 5 张 Liverpool FC 官方比赛日照片，保留 1920 × 1280 大图并另存 WebP 缩略图。原图地址见 src/lib/champions.json。固定背景与首页可暂停轮播独立。已从 public 移出带 AI 生成水印的 backgroundA.png。
+主站固定背景改用 Liverpool FC 官网矢量队徽，首页合照单独轮播，使用横纵渐变蒙版柔化边缘。已核对桌面及手机截图。

@@ -11,3 +11,19 @@ html::view-transition-new(root) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   html::view-transition-old(root), html::view-transition-new(root) { animation: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .crest-transition-anchor {position:fixed;inset:50% auto auto 50%;width:1px;height:1px;pointer-events:none;view-transition-name:club-crest;}
+  html::view-transition-group(club-crest) {
+    z-index:10;width:108px;height:132px;left:50%;top:50%;
+    border-radius:4px;background:#ad1832 url("/images/logos/lfc-official.svg") center / auto 76px no-repeat;
+    box-shadow:0 12px 42px #3e172529;pointer-events:none;
+    animation:crest-flash 680ms cubic-bezier(.2,.65,.25,1) both;
+  }
+  html::view-transition-image-pair(club-crest) {visibility:hidden}
+  @keyframes crest-flash {
+    0% {opacity:0;transform:translate(-50%,-43%) scale(.94)}
+    22%,62% {opacity:1;transform:translate(-50%,-50%)}
+    100% {opacity:0;transform:translate(-50%,-55%)}
+  }
+}

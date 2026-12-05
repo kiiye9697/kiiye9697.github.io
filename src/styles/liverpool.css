@@ -932,3 +932,30 @@ body::after,
     gap: 14px;
   }
 }
+
+/* The shirt red is the accent. Neutrals keep render captures readable. */
+
+body.gallery-page .site-nav {background:#101215f5 !important;border-color:#36393d !important;box-shadow:none !important;}
+body.gallery-page .nav-cta {background:#b91835 !important;border-radius:2px !important;color:white !important;}
+body.gallery-page :is(.lfc-home,.lfc-resume,.lfc-portfolio,.lps-shell) {
+ --lfc-gold:#d6dce1; --lfc-gold-line:#393e44; --bg-panel:#181b1f; --bg-subtle:#121518; --txt-2:#bfc4c9; --txt-3:#a1a7ae;
+}
+body.gallery-page .site-footer {background:#101215;border-color:#35393c;}
+
+
+body .site-bg,body.gallery-page .site-bg {
+  display:block;position:fixed;inset:0;pointer-events:none;
+  background: url("/images/logos/lfc-official.svg") max(2vw, calc(50vw - 660px)) 48% / auto min(78vh,760px) no-repeat;
+  mask-image:linear-gradient(150deg,transparent 2%,#000 32%,#0009 75%,transparent);
+  opacity:.075 !important;mix-blend-mode:normal;filter:none;
+}
+@media(max-width:760px){body.gallery-page .site-bg {background-position:85% 35%;background-size:auto 55vh;}}
+body.gallery-page .site-nav {
+  background:#f8f3ebf7 !important;border-color:#dacbc1 !important;
+  box-shadow:0 3px 18px #31192417 !important;
+}
+body.gallery-page .brand strong {color:#4a3035 !important;letter-spacing:.13em;font-size:19px !important;}
+body.gallery-page .nav-links {background:transparent;border-color:transparent;}
+body.gallery-page .nav-links a {color:#60494c;}
+body.gallery-page .nav-links a:hover,body.gallery-page .nav-links a[aria-current="page"] {color:#7a2537 !important;background:#efdfda;}
+body.gallery-page .nav-cta {background:#a83e50 !important;}

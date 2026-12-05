@@ -1,7 +1,9 @@
 ---
-import anfieldMedia from "../lib/anfield-media.json";
+
+import champions from "../lib/champions.json";
+import SplashIntro from "../components/SplashIntro.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import VortexShowcase from "../components/VortexShowcase.astro";
+
 import { galleryProjects } from "../lib/gallery";
 import { getCollection } from "astro:content";
 import { getWritingSlug } from "../lib/slugs";
@@ -24,98 +26,41 @@ function splitLead(text: string) {
 
 <BaseLayout
   gallery
-  title="孙浩然 / Kiiye9697 — 引擎技术美术与实时渲染"
+  title="隐者留名 · 孙浩然的技术美术与实时渲染作品"
   description={profile.summary}
 >
+  <SplashIntro />
   <div class="lfc-home">
     <!-- HERO -->
     <section class="lh-hero" aria-labelledby="lh-hero-name">
-      <div class="lh-topbar">
-        <span class="lh-mono-kicker">KIIYE9697 · TECHNICAL ART &amp; ENGINE RENDERING</span>
-        <span class="lh-mono-meta">DLUT ’28 · NETEASE LEIHUO · EX-LIGHTSPEED</span>
-      </div>
-
       <div class="lh-hero-grid">
         <div class="lh-hero-main">
           <div class="lh-identity">
-            <p class="lh-badge-line">
-              <span class="lh-dot" aria-hidden="true"></span>
-              <span>ENGINE TECHNICAL ARTIST · 2028 TRACK</span>
-            </p>
             <h1 id="lh-hero-name">
-              孙浩然<span class="lh-accent-mark" aria-hidden="true">.</span>
+              <span class="sr-identity">孙浩然 / kiiye9697</span>
+              <span aria-hidden="true" data-type-name>孙浩然</span><i class="type-caret" aria-hidden="true"></i>
             </h1>
-            <p class="lh-role">引擎技术美术 · 实时渲染管线 / 大世界地形 / PCG</p>
+            <p class="type-role" lang="en"><span class="sr-identity">Technical Artist / Graphics Engineer</span><span aria-hidden="true" data-type-role>Technical Artist / Graphics Engineer</span></p>
+            <p class="lh-role">引擎技术美术 / 实时渲染</p>
+            <noscript><span>kiiye9697</span></noscript>
           </div>
-
-          <p class="lh-lead">
-            专注实时渲染特性开发、大规模地形系统与程序化内容管线。大连理工大学计算机科学与技术 2028 届本科在读，现于网易雷火 CoreTechTeam3 实习，曾任腾讯光子工作室群 TA 四组技术美术实习生。
-          </p>
-
-          <dl class="lh-key-facts">
-            <div>
-              <dt>当前岗位</dt>
-              <dd>网易雷火 · CoreTechTeam3（引擎技术美术）</dd>
-            </div>
-            <div>
-              <dt>过往经历</dt>
-              <dd>腾讯光子 · TA 四组（UE5 地形与 PCG）</dd>
-            </div>
-            <div>
-              <dt>技术栈</dt>
-              <dd>UE5 (RDG / RVT / VSM) · Unity URP · Houdini · C++ / HLSL</dd>
-            </div>
-          </dl>
-
           <div class="lh-actions">
-            <a class="lh-btn lh-btn-primary" href="/portfolio/">
-              作品集 Showcase <span aria-hidden="true">↗</span>
-            </a>
-            <a class="lh-btn lh-btn-secondary" href="/resume/">
-              在线简历 <span aria-hidden="true">↗</span>
-            </a>
-            <a class="lh-btn lh-btn-ghost" href={profile.resumePdf} download="Sun-Haoran-Resume.pdf">
-              下载 PDF 简历 <span aria-hidden="true">↓</span>
-            </a>
-            <a class="lh-btn lh-btn-ghost" href="/writing/">
-              技术贴 <span aria-hidden="true">↗</span>
-            </a>
+            <a href="/portfolio/">看作品 ↗</a>
+            <a href="/writing/">读技术笔记 ↗</a>
           </div>
         </div>
-
-        <div class="lh-hero-visual">
-          <div class="lh-vortex-frame">
-            <VortexShowcase />
+        <img class="scene-photo" src={champions[0].src} alt={champions[0].alt} width="1920" height="1280" fetchpriority="high" />
+        <div class="scene-caption">
+          <a href="/gallery/#champions">冠军之日 <span>/ 查看照片墙 ↗</span></a>
+          <div class="slide-controls" data-slides={JSON.stringify(champions)} hidden>
+            <button type="button" data-prev aria-label="上一张冠军照片">←</button>
+            <span data-count>1 / {champions.length}</span>
+            <button type="button" data-next aria-label="下一张冠军照片">→</button>
+            <button type="button" data-play>暂停轮播</button>
           </div>
-          <div class="lh-visual-caption">
-            <span>REAL-TIME SIMULATION &amp; SHADING</span>
-            <a href="#works">浏览代表工程 ↓</a>
-          </div>
+          <a href="#works">浏览作品 ↓</a>
         </div>
       </div>
-    </section>
-
-    <!-- ANFIELD INTERACTIVE BANNER -->
-    <section class="lh-spotlight" aria-label="安菲尔德球场 3DGS 实时漫游">
-      <a class="lh-spotlight-card" href="/anfield/">
-        <div class="lh-spotlight-media">
-          <img
-            src={anfieldMedia["cover.webp"].url}
-            width="1920"
-            height="1080"
-            alt="安菲尔德球场 3DGS 实时渲染画面"
-            loading="lazy"
-          />
-        </div>
-        <div class="lh-spotlight-body">
-          <span class="lh-eyebrow">INTERACTIVE WEBGL SHOWCASE · 3D GAUSSIAN SPLATTING</span>
-          <h2>安菲尔德球场 · 3DGS 实时漫游</h2>
-          <p>
-            基于 224 组多视角图像训练重建球场看台、钢结构顶棚与草坪细节，封装浏览器端 WebGL 漫游器，支持自由视角浏览与原始训练机位对齐校验。
-          </p>
-          <span class="lh-inline-cta">启动实时漫游 <span aria-hidden="true">↗</span></span>
-        </div>
-      </a>
     </section>
 
     <!-- 01 / SELECTED WORKS -->
@@ -123,10 +68,10 @@ function splitLead(text: string) {
       <header class="lh-section-head">
         <div>
           <p class="lh-eyebrow">01 / SELECTED WORKS</p>
-          <h2 id="lh-works-heading">代表工程与实机作品</h2>
+          <h2 id="lh-works-heading">近期作品</h2>
         </div>
         <a class="lh-head-link" href="/portfolio/">
-          完整作品集 Showcase <span aria-hidden="true">↗</span>
+          全部作品 <span aria-hidden="true">↗</span>
         </a>
       </header>
 
@@ -158,7 +103,7 @@ function splitLead(text: string) {
       <header class="lh-section-head">
         <div>
           <p class="lh-eyebrow">02 / EXPERIENCE &amp; BACKGROUND</p>
-          <h2 id="lh-exp-heading">商业项目实习与科研经历</h2>
+          <h2 id="lh-exp-heading">工作与研究</h2>
         </div>
         <a class="lh-head-link" href="/resume/">
           查看完整简历 <span aria-hidden="true">↗</span>
@@ -214,7 +159,7 @@ function splitLead(text: string) {
             <div class="lh-org-bar">
               {lab.logo && (
                 <div class="lh-org-logos">
-                  <img class="lh-emblem" src={lab.logo} alt={`${lab.name} 校徽`} loading="lazy" />
+                  <img class="lh-emblem" src={lab.logo} alt="大连理工大学校徽" loading="lazy" />
                 </div>
               )}
               <div class="lh-org-titles">
@@ -275,7 +220,7 @@ function splitLead(text: string) {
       <header class="lh-section-head">
         <div>
           <p class="lh-eyebrow">03 / TECHNICAL WRITING</p>
-          <h2 id="lh-notes-heading">渲染实现与图形学技术贴</h2>
+          <h2 id="lh-notes-heading">渲染笔记</h2>
         </div>
         <a class="lh-head-link" href="/writing/">
           全部技术贴 <span aria-hidden="true">↗</span>
@@ -320,6 +265,88 @@ function splitLead(text: string) {
     </footer>
   </div>
 </BaseLayout>
+<script>
+  const controls = document.querySelector<HTMLElement>("[data-slides]");
+  const photo = document.querySelector<HTMLImageElement>(".scene-photo");
+  if (controls && photo) {
+    const slides: {src:string;alt:string}[] = JSON.parse(controls.dataset.slides!);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const play = controls.querySelector<HTMLButtonElement>("[data-play]")!;
+    let index = 0;
+    let generation = 0;
+    let playing = !motion.matches;
+    let timer: number;
+    function schedule() {
+      clearTimeout(timer);
+      play.textContent = playing ? "暂停轮播" : "播放轮播";
+      if (playing && !document.hidden) timer = window.setTimeout(() => step(1), 6500);
+    }
+    async function step(delta: number) {
+      const next = (index + delta + slides.length) % slides.length;
+      const token = ++generation;
+      const image = new Image();
+      image.src = slides[next].src;
+      try { await image.decode(); } catch { if (token === generation) schedule(); return; }
+      if (token !== generation) return;
+      index = next;
+      photo!.src = image.src;
+      photo!.alt = slides[index].alt;
+      controls!.querySelector("[data-count]")!.textContent = (index + 1) + " / " + slides.length;
+      if (!motion.matches) photo!.animate([{opacity:.78},{opacity:1}],{duration:320});
+      schedule();
+    }
+    function manual(delta: number) { playing = false; schedule(); void step(delta); }
+    controls.querySelector("[data-prev]")!.addEventListener("click", () => manual(-1));
+    controls.querySelector("[data-next]")!.addEventListener("click", () => manual(1));
+    play.addEventListener("click", () => { ++generation; playing = !playing; schedule(); });
+    motion.addEventListener("change", () => { ++generation; playing = !motion.matches; schedule(); });
+    document.addEventListener("visibilitychange", schedule);
+    controls.hidden = false;
+    schedule();
+  }
+  const name = document.querySelector<HTMLElement>("[data-type-name]");
+  const role = document.querySelector<HTMLElement>("[data-type-role]");
+  if (name && role) {
+    const pairs = [["孙浩然", "Technical Artist"], ["kiiye9697", "Graphics Engineer"]];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number;
+    function start() {
+      clearTimeout(timer);
+      if (!name || !role) return;
+      if (reduced.matches) {
+        name.textContent = "孙浩然 / kiiye9697";
+        role.textContent = "Technical Artist / Graphics Engineer";
+        return;
+      }
+      let pair = 0;
+      let position = pairs[0][1].length;
+      let erasing = true;
+      const tick = () => {
+        const [alias, title] = pairs[pair];
+        position += erasing ? -1 : 1;
+        name.textContent = alias.slice(0, Math.ceil(position * alias.length / title.length));
+        role.textContent = title.slice(0, position);
+        let delay = erasing ? 48 : 95;
+        if (position === 0) {
+          pair = (pair + 1) % pairs.length;
+          erasing = false;
+          delay = 180;
+        } else if (position === title.length) {
+          erasing = true;
+          delay = 2900;
+        }
+        timer = window.setTimeout(tick, delay);
+      };
+      name.textContent = pairs[0][0];
+      role.textContent = pairs[0][1];
+      timer = window.setTimeout(tick, 2900);
+    }
+    reduced.addEventListener("change", start);
+    window.addEventListener("pageshow", start);
+    window.addEventListener("pagehide", () => clearTimeout(timer));
+    start();
+  }
+</script>
 
 <style>
   :global(body:has(.lfc-home)) {
@@ -579,82 +606,6 @@ function splitLead(text: string) {
 
   .lh-visual-caption a:hover {
     text-decoration: underline;
-  }
-
-  /* ANFIELD SPOTLIGHT */
-  .lh-spotlight {
-    padding: clamp(32px, 4vw, 48px) 0;
-    border-bottom: 1px solid var(--line-hair);
-  }
-
-  .lh-spotlight-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    background: var(--bg-panel);
-    border: 1px solid var(--line-mid);
-    text-decoration: none;
-    color: inherit;
-    overflow: hidden;
-    transition: border-color 0.22s ease, background-color 0.22s ease;
-  }
-
-  .lh-spotlight-card:hover {
-    border-color: var(--lfc-gold-line);
-    background: var(--bg-panel-hover);
-  }
-
-  .lh-spotlight-media {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    background: #070506;
-    overflow: hidden;
-  }
-
-  .lh-spotlight-media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.45s ease;
-  }
-
-  .lh-spotlight-card:hover .lh-spotlight-media img {
-    transform: scale(1.025);
-  }
-
-  .lh-spotlight-body {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 12px;
-    padding: clamp(22px, 3vw, 36px);
-    border-left: 1px solid var(--line-hair);
-  }
-
-  .lh-spotlight-body h2 {
-    margin: 0;
-    font-size: clamp(22px, 2.3vw, 28px);
-    font-weight: 600;
-    line-height: 1.25;
-    color: var(--txt-1);
-  }
-
-  .lh-spotlight-body p {
-    margin: 0;
-    font-size: 14.5px;
-    line-height: 1.72;
-    color: var(--txt-2);
-  }
-
-  .lh-inline-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 6px;
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    letter-spacing: 0.06em;
-    color: var(--lfc-gold);
   }
 
   /* SECTIONS */
@@ -1164,4 +1115,72 @@ function splitLead(text: string) {
       gap: 2px;
     }
   }
+
+
+  .lh-hero-grid {position:relative;isolation:isolate;display:grid;grid-template-columns:1fr;min-height:clamp(510px,68vh,720px);overflow:hidden;background:#17171a;}
+  .scene-photo {position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% center;}
+  .lh-hero-grid::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,13,16,.95),rgba(14,12,16,.64) 36%,transparent 76%),linear-gradient(0deg,#161416cc,transparent 38%);}
+  .lh-hero-main {padding:clamp(28px,5vw,74px);gap:34px;justify-content:center;align-items:flex-start;}
+  .sr-identity {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  .lh-identity h1 {font:600 clamp(44px,7vw,108px)/1.12 var(--font-sans);letter-spacing:-.045em;color:#faf7ef;min-height:1.12em;}
+  .type-caret {display:inline-block;vertical-align:-.04em;height:.78em;width:.045em;background:#f12f4f;margin-left:.12em;}
+  .type-role {font:500 clamp(19px,2.25vw,34px)/1.35 "Barlow",sans-serif;min-height:1.35em;color:#eee8df;margin:20px 0 8px;}
+  @media(prefers-reduced-motion:no-preference){.type-caret{animation:cursor-blink 1.12s step-end infinite}}
+  @keyframes cursor-blink {50%{opacity:0}}
+  @media(prefers-reduced-motion:reduce){.type-caret{display:none}.lh-identity h1{font-size:clamp(30px,5vw,74px)}}
+  .lh-role {margin:9px 0 0;font-size:15px;color:#d4d1cc;}
+  .lh-actions {gap:22px}
+  .lh-actions a,.scene-caption a {color:#f5f1ea;text-decoration:none;font-size:14px;border-bottom:1px solid #ffffff68;padding-bottom:4px;}
+  .scene-caption {display:flex;align-items:end;justify-content:space-between;gap:16px;padding:17px clamp(24px,4vw,54px);background:#101215ae;border-top:1px solid #ffffff34;}
+  .scene-caption span {font:11px var(--font-mono);color:#d2c5b6;}
+  .lh-works-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+  @media(prefers-reduced-motion:no-preference){.scene-photo{animation:scene-settle 1.3s cubic-bezier(.2,.65,.2,1) both}.lh-identity{animation:name-arrive .7s ease-out both}.lh-work-card:hover img {transform:scale(1.035)}}
+  @keyframes scene-settle {from{transform:scale(1.045);filter:brightness(.7)}to{transform:scale(1);filter:brightness(1)}}
+  @keyframes name-arrive {from{transform:translateY(10px);opacity:.35}to{transform:none;opacity:1}}
+  @media(max-width:760px){.lh-works-grid{grid-template-columns:1fr}.lh-hero-grid{min-height:510px}.scene-photo{object-position:60% center}.lh-hero-grid::after{background:linear-gradient(90deg,#101015d9,#10101528),linear-gradient(0deg,#111217b0,transparent)}}
+  img[src$="lightspeed-official.png"],img[src$="leihuo-official.png"] {width:100px;height:38px;object-fit:contain;max-width:100%;background:transparent;border-radius:0;padding:0;}
+  img[src$="dlut-official.png"] {background:#f6f7f7;border-radius:50%;height:38px;width:38px;padding:3px;}
+
+  .lh-hero-grid {background:#f4efe4;grid-template-rows:1fr auto;}
+  .scene-photo {left:auto;right:0;width:72%;object-position:50% 40%;}
+  .lh-hero-grid::after {background:linear-gradient(90deg,#f4efe4 0 26%,#f4efe4ef 32%,#f4efe470 42%,transparent 55%);}
+  .lh-identity h1,.type-role {color:#302828}
+  .lh-role,.lh-actions a {color:#483c3b}
+  .lh-actions a {border-color:#8a7770}
+  .scene-caption {background:#f4efe4;color:#322725;border-top:1px solid #cfbfb3;}
+  .scene-caption a,.scene-caption span {color:inherit;border:0}
+  .lh-hero {padding-bottom:clamp(20px,3vw,40px)}
+  @media(max-width:760px){
+    .lh-hero-grid {grid-template-rows:auto auto auto;min-height:0;}
+    .scene-photo {position:static;grid-row:1;width:100%;height:auto;aspect-ratio:16/9;z-index:0;}
+    .lh-hero-grid::after {display:none}
+    .lh-hero-main {grid-row:2;padding:26px 22px;gap:20px;border-top:3px solid #c01b3a;}
+    .scene-caption {grid-row:3;padding:15px 20px;}
+    .type-role {margin-top:12px}
+  }
+  .lh-org-logos {background:transparent;border:0;padding:0;}
+
+  .lh-hero-grid {grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);grid-template-rows:auto auto;align-items:center;min-height:0;background:transparent;overflow:visible;}
+  .lh-hero-grid::after {display:none;}
+  .scene-photo {position:relative;grid-area:1/2;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;z-index:0;
+    filter:saturate(.78);
+    mask-image:linear-gradient(90deg,transparent,#000 10%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 19%,#000 88%,transparent);
+    mask-composite:intersect;}
+  .lh-hero-main {grid-area:1/1;z-index:1;padding:clamp(12px,2.5vw,42px);gap:24px;border:0;}
+  .lh-identity h1,.type-role,.lh-role,.lh-actions a {color:#eee9e1;text-shadow:none;}
+  .type-role {margin:8px 0;font-size:clamp(18px,2vw,28px);color:#ccc3bc;}
+  .lh-role {color:#b9b0ab;}
+  .lh-identity h1 {font-size:clamp(42px,5.6vw,86px);}
+  .scene-caption {grid-column:1/-1;grid-row:2;z-index:1;background:transparent;color:#dbd3c9;border-color:#b9aaa02b;padding:14px 0;}
+  .scene-caption a,.scene-caption span {color:inherit;}
+  @media(max-width:760px){
+    .lh-hero-grid {grid-template-columns:1fr;grid-template-rows:auto auto auto;}
+    .lh-hero-main {grid-area:1/1;padding:22px 8px 15px;gap:14px;}
+    .scene-photo {grid-area:2/1;}
+    .scene-caption {grid-area:3/1;}
+  }
+  .slide-controls:not([hidden]) {display:flex;align-items:center;gap:6px;}
+  .slide-controls button {border:1px solid #b9aaa04d;background:transparent;color:#e0d7cf;min-height:34px;padding:5px 9px;cursor:pointer;}
+  .slide-controls span {font:12px monospace;}
+  .scene-caption {flex-wrap:wrap;align-items:center;gap:10px;}
 </style>

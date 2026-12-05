@@ -27,16 +27,10 @@ function splitLead(text: string) {
   <div class="lfc-resume">
     <!-- CV HEADER -->
     <header class="lr-head">
-      <img
-        class="lr-watermark"
-        src="/images/logos/liverbird-crest.png"
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-      />
+
 
       <div class="lr-head-main">
-        <p class="lr-eyebrow">CURRICULUM VITAE · 2028 ENGINE TECHNICAL ARTIST</p>
+        <p class="lr-eyebrow">SUN HAORAN / CV</p>
         <div class="lr-name-row">
           <h1>{profile.nameReal}</h1>
           <span class="lr-handle">Sun Haoran · @{profile.name}</span>
@@ -183,7 +177,7 @@ function splitLead(text: string) {
             <div class="lr-org-row">
               {lab.logo && (
                 <div class="lr-logo-box">
-                  <img class="lr-emblem" src={lab.logo} alt={`${lab.name} 徽标`} />
+                  <img class="lr-emblem" src={lab.logo} alt="大连理工大学校徽" />
                 </div>
               )}
               <div class="lr-org-heading">
@@ -773,4 +767,9 @@ function splitLead(text: string) {
       grid-template-columns: 1fr;
     }
   }
+  .lr-head {border-top:4px solid #ba1835;background:#171a1e;}
+  .lr-watermark {filter:grayscale(1);opacity:.065;}
+  img[src$="lightspeed-official.png"],img[src$="leihuo-official.png"] {width:100px;height:38px;object-fit:contain;max-width:100%;background:transparent;border-radius:0;padding:0;}
+  img[src$="dlut-official.png"] {background:#f6f7f7;border-radius:50%;height:38px;width:38px;padding:3px;}
+  .lr-logo-box {background:transparent;border:0;padding:0;}
 </style>

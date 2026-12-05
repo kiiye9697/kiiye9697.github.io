@@ -11,22 +11,17 @@ import { profile } from "../lib/resume";
 >
   <div class="lfc-portfolio">
     <header class="lp-header">
-      <div class="lp-topbar">
-        <span class="lp-kicker">PORTFOLIO · {profile.nameReal} / {profile.name}</span>
-        <span class="lp-meta">REAL-TIME RENDERING · NEURAL TEXTURES · 3DGS · VULKAN</span>
-      </div>
-
       <div class="lp-hero-row">
         <div class="lp-hero-title">
           <h1>
             Selected <em>works.</em>
           </h1>
-          <p class="lp-subtitle">技术美术与实时渲染工程展陈</p>
+          <p class="lp-subtitle">实时渲染 / 工具开发</p>
         </div>
 
         <div class="lp-hero-summary">
           <p>
-            收录 Unity URP 渲染管线扩展、神经纹理压缩（NTC）、3DGS 场景重建与 C++ / Vulkan 离线距离场烘焙工具。所有代表工程均附带实机可执行程序、Web 交互视口或完整源码解析。
+            从 Sponza 的光照，到材质解码和网格距离场。这里可以看实机效果，也可以读实现笔记。
           </p>
           <div class="lp-hero-actions">
             <a
@@ -49,10 +44,9 @@ import { profile } from "../lib/resume";
       <nav class="lp-quick-jump" aria-label="作品集快速跳转">
         <span class="lp-jump-label">INDEX</span>
         <a href="#portfolio">01 · Classic Sponza URP</a>
-        <a href="#anfield-3dgs">02 · Anfield 3DGS</a>
-        <a href="#ntc-texture-compression">03 · NTC Materials</a>
-        <a href="#sdf-baker">04 · SHM SDF Baker</a>
-        <a href="#research">05 · 预研与工具归档</a>
+        <a href="#ntc-texture-compression">02 · NTC Materials</a>
+        <a href="#sdf-baker">03 · SHM SDF Baker</a>
+        <a href="#research">研究与工具</a>
       </nav>
     </header>
 
@@ -265,4 +259,7 @@ import { profile } from "../lib/resume";
       width: calc(100% - 32px);
     }
   }
+  .lp-hero-title h1 {letter-spacing:-.065em;line-height:.92;}
+  .lp-hero-title h1 em {font-style:normal;color:#ed3654;}
+  .lp-header {padding-top:clamp(22px,4vw,58px)}
 </style>

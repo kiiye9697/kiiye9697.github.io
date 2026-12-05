@@ -38,7 +38,7 @@ const {
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/window.svg" />
-    <title>{title}</title>
+    <title>{title.includes("隐者留名") ? title : title + " · 隐者留名"}</title>
     <Atmosphere />
     <PageTransition />
   </head>
@@ -48,6 +48,7 @@ const {
       "gallery-page": gallery,
     }}
   >
+    <span class="crest-transition-anchor" aria-hidden="true"></span>
     <div class="site-bg" aria-hidden="true"></div>
     <div class="reading-progress" aria-hidden="true"></div>
     <SiteNav />

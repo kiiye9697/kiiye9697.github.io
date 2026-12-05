@@ -47,7 +47,7 @@ export const education: {
     badge: "2028 届本科",
     degree: "本科 · 计算机科学与技术",
     period: "2024.06 - 2028.07",
-    logo: "/images/logos/dlut-crest.svg",
+    logo: "/images/logos/dlut-official.png",
   },
 ];
 
@@ -62,7 +62,7 @@ export const experiences = [
     department: "CoreTechTeam3",
     role: "引擎技术美术",
     period: "2026.08 - 至今",
-    icon: "/images/logos/netease-leihuo.svg",
+    icon: "/images/logos/leihuo-official.png",
     brand: "NETEASE · 雷火",
     highlights: [
       "地形 RCSM：负责地形 RCSM 方案的工程迭代与运行时开销优化。",
@@ -76,8 +76,8 @@ export const experiences = [
     department: "TA 四组",
     role: "技术美术",
     period: "2026.05 - 2026.08",
-    icon: "/images/logos/tencent-lightspeed.svg",
-    secondaryIcon: "/images/logos/tencent.png",
+    icon: "/images/logos/lightspeed-official.png",
+    secondaryIcon: undefined,
     brand: "LIGHTSPEED STUDIOS",
     project: "《和平精英》 / 代号期 FPS 项目（UE5）",
     highlights: [
@@ -92,7 +92,7 @@ export const experiences = [
 
 export const lab = {
   name: "大连理工大学 HPC 实验室",
-  logo: "/images/logos/dlut-crest.svg",
+  logo: "/images/logos/dlut-official.png",
   direction: "神经渲染（3DGS）与高性能流体物理仿真",
   items: [
     "在投工作：稀疏视角输入下 3DGS 重建的跨视角几何关联性优化。",
@@ -115,7 +115,7 @@ export const campusProjects = [
     year: "2026",
     title: "聚光灯 Gamejam · 代号「香巴拉」",
     role: "技术美术",
-    logo: "/images/logos/taptap-spotlight.svg",
+    logo: null,
     items: [
       "渲染与地编工具：基于 URP RenderFeature 实现流动描边；开发全场景覆雪、角色可交互压雪材质系统，编写地编批量导入、贴图通道打包与材质自动引用工具。",
     ],

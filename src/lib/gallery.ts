@@ -16,7 +16,6 @@ const featuredEntries: GalleryEntry[] = [
     slug: "classic-sponza-urp",
     displayLines: ["Classic", "Sponza."],
   },
-  { mode: "featured", slug: "anfield-3dgs", displayLines: ["Anfield", "Stadium."] },
   {
     mode: "featured",
     slug: "ntc-texture-compression",
@@ -34,13 +33,14 @@ const featuredSlugs = new Set(
   ),
 );
 export function getPortfolioHref(slug: string) {
+  if (slug === "anfield-3dgs") return "/anfield/";
   if (!featuredSlugs.has(slug)) return "/portfolio/#research";
   return `/portfolio/#${slug === "classic-sponza-urp" ? "portfolio" : slug}`;
 }
 export const galleryEntries: GalleryEntry[] = [
   ...featuredEntries,
   ...activeProjects
-    .filter((project) => !featuredSlugs.has(project.slug))
+    .filter((project) => project.slug !== "anfield-3dgs" && !featuredSlugs.has(project.slug))
     .map((project) => ({ mode: "study" as const, slug: project.slug })),
   { mode: "upcoming", label: "UE5 渲染与大世界地形工具链", note: "工程整理中" },
 ];
