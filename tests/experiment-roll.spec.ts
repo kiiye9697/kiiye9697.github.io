@@ -42,7 +42,7 @@ test("roll changes experiment, serializes rapid clicks and preserves manual paus
   await expect(root).toHaveAttribute("data-experiment", "leapfrog");
   await expect(roll).toBeEnabled();
   await expect.poll(() => activeVideo(page).evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
-  await page.locator(".home-closing").scrollIntoViewIfNeeded();
+  await page.locator(".lh-closing").scrollIntoViewIfNeeded();
   await root.scrollIntoViewIfNeeded();
   await expect.poll(() => activeVideo(page).evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
 });
@@ -57,7 +57,7 @@ test("only selected movie autoplays, pauses offscreen and renders actual frames"
   expect(requested.every(url => url.endsWith("experiment-collision.mp4"))).toBe(true);
   await expect(page.locator(".vortex-slot.is-active")).toHaveClass(/has-frame/);
   await page.screenshot({ path: "../../outputs/experiment-final-collision-playing.png" });
-  await page.locator(".home-closing").scrollIntoViewIfNeeded();
+  await page.locator(".lh-closing").scrollIntoViewIfNeeded();
   await expect.poll(() => activeVideo(page).evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
   await page.locator("[data-vortex]").scrollIntoViewIfNeeded();
   await expect.poll(() => activeVideo(page).evaluate((video: HTMLVideoElement) => video.paused)).toBe(false);

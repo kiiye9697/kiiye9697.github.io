@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 48" fill="none">
+  <rect width="236" height="48" rx="6" fill="#0D131C" stroke="#4DA3FF" stroke-opacity="0.38"/>
+  <!-- Stylized LightSpeed Photon Prism Wing -->
+  <g transform="translate(12, 9)">
+    <polygon points="4,24 18,4 25,4 11,24" fill="url(#ls_blue)"/>
+    <polygon points="13,26 24,10 31,10 20,26" fill="url(#ls_cyan)"/>
+    <circle cx="27.5" cy="6" r="2.5" fill="#7CE7FF"/>
+  </g>
+  <text x="52" y="23" fill="#F2F6FC" font-family="'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" letter-spacing="0.4">光子工作室群</text>
+  <text x="52" y="36.5" fill="#7CC0FF" font-family="'IBM Plex Mono', 'Barlow', sans-serif" font-size="8.2" font-weight="600" letter-spacing="1.5">LIGHTSPEED STUDIOS</text>
+  <defs>
+    <linearGradient id="ls_blue" x1="4" y1="24" x2="25" y2="4" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0052D9"/>
+      <stop offset="1" stop-color="#3B9EFF"/>
+    </linearGradient>
+    <linearGradient id="ls_cyan" x1="13" y1="26" x2="31" y2="10" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E78FF"/>
+      <stop offset="1" stop-color="#7CE7FF"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
 import path from "node:path";
+import fs from "node:fs/promises";
+
+test.beforeAll(async () => {
+  await fs.mkdir(path.resolve("../../outputs"), { recursive: true });
+});
 
 test("real page snapshots use reproducible Bezier film cuts", async ({
   page,
@@ -94,8 +99,8 @@ test("native links, back, downloads and reduced motion remain intact", async ({
   page,
 }) => {
   await page.goto("/?seed=1");
-  await page.locator('.home-intro-links a[href="#gallery"]').click();
-  await expect(page).toHaveURL(/#gallery$/);
+  await page.locator('.lh-hero a[href="#works"]').click();
+  await expect(page).toHaveURL(/#works$/);
   await page.locator('.nav-links a[href="/portfolio/"]').click();
   await expect(page).toHaveURL(/\/portfolio\/$/);
   await expect(page.locator("html")).toHaveAttribute("data-world-seed", "1");
@@ -118,7 +123,7 @@ test("native links, back, downloads and reduced motion remain intact", async ({
 test("native navigation works without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('http://127.0.0.1:4321/');
+  await page.goto('http://127.0.0.1:4322/');
   await page.locator('.nav-links a[href="/writing/"]').click();
   await expect(page).toHaveURL(/\/writing\/$/);
   await expect(page.locator('main')).toBeVisible();
@@ -152,7 +157,7 @@ test("natural transition finishes and releases snapshot animations", async ({ br
       return original.call(this, frames, options);
     };
   });
-  await page.goto('http://127.0.0.1:4321/?seed=0');
+  await page.goto('http://127.0.0.1:4322/?seed=0');
   await page.evaluate(() => document.fonts.ready);
   await page.locator('.nav-links a[href="/writing/"]').click();
   await expect(page).toHaveURL(/\/writing\/$/);

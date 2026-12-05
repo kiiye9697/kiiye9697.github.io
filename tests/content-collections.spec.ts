@@ -21,7 +21,7 @@ test('collection drafts stay private and explicit published entries appear', asy
     const home = await fs.readFile('dist/index.html', 'utf8');
     for (const collection of ['places', 'echoes']) {
       const listing = await fs.readFile(`dist/${collection === 'places' ? 'gallery' : 'echoes'}/index.html`, 'utf8');
-      expect(home).toContain(`echo-validation-${collection}-public`);
+      expect(home).not.toContain(`echo-validation-${collection}-public`);
       expect(listing).toContain(`echo-validation-${collection}-public`);
       for (const state of ['default', 'draft']) {
         expect(home).not.toContain(`echo-validation-${collection}-${state}`);
@@ -38,7 +38,7 @@ test('collection drafts stay private and explicit published entries appear', asy
   }
   const writing = (await fs.readdir('src/content/writing')).filter(name => name.endsWith('.md'));
   for (const filename of writing) await fs.access(`dist/writing/${filename.replace(/\.md$/, '')}/index.html`);
-  expect(writing).toHaveLength(29);
+  expect(writing).toHaveLength(31);
   for (const route of ['index.html', 'gallery/index.html', 'echoes/index.html']) {
     expect(await fs.readFile(`dist/${route}`, 'utf8')).not.toContain('echo-validation');
   }

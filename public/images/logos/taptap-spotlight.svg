@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 44" fill="none">
+  <rect width="198" height="44" rx="6" fill="#0B1718" stroke="#15C5CE" stroke-opacity="0.4"/>
+  <g transform="translate(12, 9)">
+    <rect width="26" height="26" rx="7" fill="#15C5CE"/>
+    <path d="M7.5 9.5H18.5V12.5H14.6V19.5H11.4V12.5H7.5V9.5Z" fill="#081314"/>
+  </g>
+  <text x="47" y="21" fill="#ECFAFA" font-family="'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" letter-spacing="0.3">TapTap 聚光灯</text>
+  <text x="47" y="33.5" fill="#4CE0E6" font-family="'IBM Plex Mono', 'Barlow', sans-serif" font-size="8" font-weight="600" letter-spacing="1.4">SPOTLIGHT GAMEJAM</text>
+</svg>

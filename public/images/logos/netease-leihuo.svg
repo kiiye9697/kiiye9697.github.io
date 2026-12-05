@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" fill="none">
+  <rect width="220" height="48" rx="6" fill="#160B0E" stroke="#E0203C" stroke-opacity="0.42"/>
+  <!-- Stylized ThunderFire Flame Mark -->
+  <g transform="translate(12, 8)">
+    <path d="M16 2C11.5 8.2 8 12.8 8 18.5C8 24.8 12.9 29.5 19 29.5C25.1 29.5 29.5 24.6 29.5 18.2C29.5 13.8 26.8 9.6 23.8 6.8C24.2 10.4 22.4 13.2 19.8 14.4C21.2 10.2 19.6 5.4 16 2Z" fill="url(#lh_grad)"/>
+    <path d="M18.6 15.8L14.2 22.4H18.4L16.8 28.2L23.4 19.8H19.1L18.6 15.8Z" fill="#FFF4DC"/>
+  </g>
+  <text x="50" y="23" fill="#F5EFE6" font-family="'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.5">网易雷火</text>
+  <text x="50" y="36.5" fill="#E8C46A" font-family="'IBM Plex Mono', 'Barlow', sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.8">THUNDERFIRE</text>
+  <defs>
+    <linearGradient id="lh_grad" x1="8" y1="2" x2="29" y2="29.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF4D5E"/>
+      <stop offset="0.6" stop-color="#D81933"/>
+      <stop offset="1" stop-color="#8F0F23"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -71,13 +71,3 @@ npm run build
 
 `configure-ntc-uploader.mjs '<RAM CSV>' '<public probe image>'` 用于密钥轮换后的本机配置：先验证一次实际上传，再更新 PicGo 当前配置与对应 profile，并在 PicGo 配置目录保留本地备份。CSV 和 PicGo 配置不进入网站仓库。
 
-## 视觉参考
-
-- Liverpool FC 官网：https://www.liverpoolfc.com/
-- Codrops 滚动文字动效：https://tympanus.net/codrops/2023/01/18/on-scroll-typography-animations/
-
-保留简洁排版，头图使用安菲尔德实景照片，项目区展示实际作品。字体为本地加载的 Barlow、Noto Sans SC 和 IBM Plex Mono。毛玻璃按访问时的本地时间轻微变化。
-
-站内跳转使用浏览器原生旧、新页面截图，通过种子生成的透明度遮罩消散旧页面像素；不额外叠加图片。首次打开不播放遮罩动画，不支持 View Transitions 的浏览器直接导航，尊重系统减少动态效果设置。另保留滚动入场、背景视差和阅读进度。
-
-头图：Yurificacion，[Anfield stadium panorama](https://commons.wikimedia.org/wiki/File:Anfield_stadium_(Liverpool)_panorama_view_from_main_stand.jpg)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。原文件保存在 `public/images/anfield-panorama.jpg`，网页裁切显示并通过 CSS 调整亮度；照片及其展示调整沿用该许可，页脚附署名。

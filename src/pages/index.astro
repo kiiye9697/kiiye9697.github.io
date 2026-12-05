@@ -2,125 +2,1166 @@
 import anfieldMedia from "../lib/anfield-media.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import VortexShowcase from "../components/VortexShowcase.astro";
-import PhotoGallery from "../components/PhotoGallery.astro";
+import { galleryProjects } from "../lib/gallery";
 import { getCollection } from "astro:content";
 import { getWritingSlug } from "../lib/slugs";
-import { education, experiences, profile, resumeSkills } from "../lib/resume";
-import "../styles/home-editorial.css";
+import { education, experiences, lab, profile, resumeSkills } from "../lib/resume";
 
+const featuredWorks = galleryProjects.filter((p) => p.displayMode === "featured");
 const notes = (await getCollection("writing"))
   .sort((a, b) => b.data.order - a.data.order)
   .slice(0, 3);
+
+function splitLead(text: string) {
+  const idx = text.indexOf("：");
+  if (idx === -1) return null;
+  return {
+    lead: text.slice(0, idx + 1),
+    body: text.slice(idx + 1),
+  };
+}
 ---
 
 <BaseLayout
   gallery
-  title="孙浩然 / Kiiye9697 — 技术美术与渲染开发"
+  title="孙浩然 / Kiiye9697 — 引擎技术美术与实时渲染"
   description={profile.summary}
 >
-  <div class="home-editorial">
-    <section class="home-intro" aria-labelledby="home-name">
-      <div class="home-intro-top">
-        <span>个人主页 / Kiiye9697</span>
-        <span>TECHNICAL ART &amp; RENDERING</span>
+  <div class="lfc-home">
+    <!-- HERO -->
+    <section class="lh-hero" aria-labelledby="lh-hero-name">
+      <div class="lh-topbar">
+        <span class="lh-mono-kicker">KIIYE9697 · TECHNICAL ART &amp; ENGINE RENDERING</span>
+        <span class="lh-mono-meta">DLUT ’28 · NETEASE LEIHUO · EX-LIGHTSPEED</span>
       </div>
-      <div class="home-intro-grid">
-        <div class="home-intro-copy">
-          <div>
-            <p class="home-handle">{profile.name}</p>
-            <h1 id="home-name">孙浩然<span aria-hidden="true">.</span></h1>
-            <p class="home-role">技术美术 <span>/</span> 渲染开发</p>
+
+      <div class="lh-hero-grid">
+        <div class="lh-hero-main">
+          <div class="lh-identity">
+            <p class="lh-badge-line">
+              <span class="lh-dot" aria-hidden="true"></span>
+              <span>ENGINE TECHNICAL ARTIST · 2028 TRACK</span>
+            </p>
+            <h1 id="lh-hero-name">
+              孙浩然<span class="lh-accent-mark" aria-hidden="true">.</span>
+            </h1>
+            <p class="lh-role">引擎技术美术 · 实时渲染管线 / 大世界地形 / PCG</p>
           </div>
-          <div class="home-intro-facts">
-            <p>聚焦引擎渲染开发与程序化内容生成。</p>
-            <p>大连理工大学 · 计算机科学与技术<br />本科在读，2028 届。</p>
-            <div class="home-intro-links">
-              <a href="#experience">经历 <span aria-hidden="true">↓</span></a>
-              <a href="#gallery">照片墙 <span aria-hidden="true">↓</span></a>
-              <a href="/writing/">技术贴 <span aria-hidden="true">↗</span></a>
+
+          <p class="lh-lead">
+            专注实时渲染特性开发、大规模地形系统与程序化内容管线。大连理工大学计算机科学与技术 2028 届本科在读，现于网易雷火 CoreTechTeam3 实习，曾任腾讯光子工作室群 TA 四组技术美术实习生。
+          </p>
+
+          <dl class="lh-key-facts">
+            <div>
+              <dt>当前岗位</dt>
+              <dd>网易雷火 · CoreTechTeam3（引擎技术美术）</dd>
             </div>
+            <div>
+              <dt>过往经历</dt>
+              <dd>腾讯光子 · TA 四组（UE5 地形与 PCG）</dd>
+            </div>
+            <div>
+              <dt>技术栈</dt>
+              <dd>UE5 (RDG / RVT / VSM) · Unity URP · Houdini · C++ / HLSL</dd>
+            </div>
+          </dl>
+
+          <div class="lh-actions">
+            <a class="lh-btn lh-btn-primary" href="/portfolio/">
+              作品集 Showcase <span aria-hidden="true">↗</span>
+            </a>
+            <a class="lh-btn lh-btn-secondary" href="/resume/">
+              在线简历 <span aria-hidden="true">↗</span>
+            </a>
+            <a class="lh-btn lh-btn-ghost" href={profile.resumePdf} download="Sun-Haoran-Resume.pdf">
+              下载 PDF 简历 <span aria-hidden="true">↓</span>
+            </a>
+            <a class="lh-btn lh-btn-ghost" href="/writing/">
+              技术贴 <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
-        <div class="home-intro-visual">
-          <VortexShowcase />
+
+        <div class="lh-hero-visual">
+          <div class="lh-vortex-frame">
+            <VortexShowcase />
+          </div>
+          <div class="lh-visual-caption">
+            <span>REAL-TIME SIMULATION &amp; SHADING</span>
+            <a href="#works">浏览代表工程 ↓</a>
+          </div>
         </div>
-      </div>
-      <div class="home-intro-bottom">
-        <span>Unity / Unreal / Houdini</span>
-        <a href="/resume/">查看完整简历 <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
-    <section class="home-anfield" aria-label="安菲尔德球场交互展示">
-      <a href="/anfield/">
-        <img src={anfieldMedia["cover.webp"].url} width="1920" height="1080" alt="安菲尔德球场 3DGS 实际渲染" loading="lazy" />
-        <div><span>3D GAUSSIAN SPLATTING</span><h2>走进安菲尔德。</h2><p>自由漫游球场，查看训练机位。<b>进入球场 ↗</b></p></div>
+    <!-- ANFIELD INTERACTIVE BANNER -->
+    <section class="lh-spotlight" aria-label="安菲尔德球场 3DGS 实时漫游">
+      <a class="lh-spotlight-card" href="/anfield/">
+        <div class="lh-spotlight-media">
+          <img
+            src={anfieldMedia["cover.webp"].url}
+            width="1920"
+            height="1080"
+            alt="安菲尔德球场 3DGS 实时渲染画面"
+            loading="lazy"
+          />
+        </div>
+        <div class="lh-spotlight-body">
+          <span class="lh-eyebrow">INTERACTIVE WEBGL SHOWCASE · 3D GAUSSIAN SPLATTING</span>
+          <h2>安菲尔德球场 · 3DGS 实时漫游</h2>
+          <p>
+            基于 224 组多视角图像训练重建球场看台、钢结构顶棚与草坪细节，封装浏览器端 WebGL 漫游器，支持自由视角浏览与原始训练机位对齐校验。
+          </p>
+          <span class="lh-inline-cta">启动实时漫游 <span aria-hidden="true">↗</span></span>
+        </div>
       </a>
     </section>
 
-    <section class="home-experience" id="experience" aria-labelledby="experience-title">
-      <header class="home-section-heading">
-        <div><p class="home-eyebrow">01 / EXPERIENCE</p><h2 id="experience-title">经历<span aria-hidden="true">.</span></h2></div>
-        <a href={profile.resumePdf} download="Sun-Haoran-Resume.pdf">下载简历 <span aria-hidden="true">↗</span></a>
+    <!-- 01 / SELECTED WORKS -->
+    <section class="lh-section" id="works" aria-labelledby="lh-works-heading">
+      <header class="lh-section-head">
+        <div>
+          <p class="lh-eyebrow">01 / SELECTED WORKS</p>
+          <h2 id="lh-works-heading">代表工程与实机作品</h2>
+        </div>
+        <a class="lh-head-link" href="/portfolio/">
+          完整作品集 Showcase <span aria-hidden="true">↗</span>
+        </a>
       </header>
-      <div class="home-timeline">
-        {experiences.map((experience) => (
-          <article class="home-timeline-row">
-            <div class="home-timeline-meta"><span>{experience.period}</span><span>实习经历</span></div>
-            <div class="home-timeline-body">
-              <div class="home-timeline-title"><h3>{experience.company}</h3><span>{experience.department}</span></div>
-              <p class="home-timeline-role">{experience.role}</p>
-              <ul>{experience.highlights.map((item) => <li>{item}</li>)}</ul>
+
+      <div class="lh-works-grid">
+        {featuredWorks.map((p, i) => (
+          <a class="lh-work-card" href={p.showcaseHref || `/projects/${p.slug}/`}>
+            <div class="lh-work-thumb">
+              <img src={p.cover} alt={p.coverAlt || p.title} loading="lazy" decoding="async" />
+              <span class="lh-work-pill">{p.showcaseLabel || "查看工程"} ↗</span>
+            </div>
+            <div class="lh-work-body">
+              <div class="lh-work-meta">
+                <span class="lh-work-idx">{String(i + 1).padStart(2, "0")} · {p.eyebrow.toUpperCase()}</span>
+                <span class:list={["lh-status", { "is-ongoing": p.status === "Ongoing" }]}>{p.status}</span>
+              </div>
+              <h3>{p.title}</h3>
+              <p class="lh-work-desc">{p.summary}</p>
+              <ul class="lh-tag-row" aria-label="技术标签">
+                {p.tags.slice(0, 4).map((tag) => <li>{tag}</li>)}
+              </ul>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 02 / EXPERIENCE, LAB & EDUCATION -->
+    <section class="lh-section" id="experience" aria-labelledby="lh-exp-heading">
+      <header class="lh-section-head">
+        <div>
+          <p class="lh-eyebrow">02 / EXPERIENCE &amp; BACKGROUND</p>
+          <h2 id="lh-exp-heading">商业项目实习与科研经历</h2>
+        </div>
+        <a class="lh-head-link" href="/resume/">
+          查看完整简历 <span aria-hidden="true">↗</span>
+        </a>
+      </header>
+
+      <div class="lh-dossier">
+        {experiences.map((exp) => (
+          <article class="lh-dossier-row">
+            <div class="lh-dossier-aside">
+              <time class="lh-period">{exp.period}</time>
+              <span class="lh-kind">商业实习</span>
+            </div>
+            <div class="lh-dossier-main">
+              <div class="lh-org-bar">
+                <div class="lh-org-logos">
+                  {exp.icon && (
+                    <img class="lh-emblem" src={exp.icon} alt={`${exp.company} 徽标`} loading="lazy" />
+                  )}
+                  {"secondaryIcon" in exp && exp.secondaryIcon && (
+                    <img class="lh-emblem-sub" src={exp.secondaryIcon} alt="腾讯 Logo" loading="lazy" />
+                  )}
+                </div>
+                <div class="lh-org-titles">
+                  <h3>{exp.company}</h3>
+                  <span class="lh-dept">{exp.department}</span>
+                </div>
+              </div>
+              <p class="lh-subrole">
+                <strong>{exp.role}</strong>
+                {"project" in exp && exp.project ? ` · 项目：${exp.project}` : ""}
+              </p>
+              <ul class="lh-bullets">
+                {exp.highlights.map((item) => {
+                  const parts = splitLead(item);
+                  return parts ? (
+                    <li><strong>{parts.lead}</strong>{parts.body}</li>
+                  ) : (
+                    <li>{item}</li>
+                  );
+                })}
+              </ul>
             </div>
           </article>
         ))}
-        {education.map((item) => (
-          <article class="home-timeline-row home-education-row">
-            <div class="home-timeline-meta"><span>{item.period}</span><span>教育经历</span></div>
-            <div class="home-timeline-body"><h3>{item.school}</h3><p class="home-timeline-role">{item.degree}</p></div>
+
+        <article class="lh-dossier-row">
+          <div class="lh-dossier-aside">
+            <span class="lh-period">在研课题</span>
+            <span class="lh-kind">高校实验室</span>
+          </div>
+          <div class="lh-dossier-main">
+            <div class="lh-org-bar">
+              {lab.logo && (
+                <div class="lh-org-logos">
+                  <img class="lh-emblem" src={lab.logo} alt={`${lab.name} 校徽`} loading="lazy" />
+                </div>
+              )}
+              <div class="lh-org-titles">
+                <h3>{lab.name}</h3>
+              </div>
+            </div>
+            <p class="lh-subrole"><strong>研究方向：</strong>{lab.direction}</p>
+            <ul class="lh-bullets">
+              {lab.items.map((item) => {
+                const parts = splitLead(item);
+                return parts ? (
+                  <li><strong>{parts.lead}</strong>{parts.body}</li>
+                ) : (
+                  <li>{item}</li>
+                );
+              })}
+            </ul>
+          </div>
+        </article>
+
+        {education.map((edu) => (
+          <article class="lh-dossier-row">
+            <div class="lh-dossier-aside">
+              <span class="lh-period">{edu.period}</span>
+              <span class="lh-kind">{edu.badge}</span>
+            </div>
+            <div class="lh-dossier-main">
+              <div class="lh-org-bar">
+                {edu.logo && (
+                  <div class="lh-org-logos">
+                    <img class="lh-emblem" src={edu.logo} alt={`${edu.school} 校徽`} loading="lazy" />
+                  </div>
+                )}
+                <div class="lh-org-titles">
+                  <h3>{edu.school}</h3>
+                  <span class="lh-dept">{edu.degree}</span>
+                </div>
+              </div>
+            </div>
           </article>
         ))}
       </div>
-      <div class="home-skills" aria-label="技术栈">
-        {resumeSkills.map((skill) => (
-          <div><h3>{skill.category}</h3><ul>{skill.items.map((item) => <li>{item}</li>)}</ul></div>
+
+      <div class="lh-skill-strip" aria-label="核心技术栈">
+        {resumeSkills.slice(0, 6).map((group) => (
+          <div class="lh-skill-cell">
+            <h3>{group.category}</h3>
+            <ul>
+              {group.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
         ))}
       </div>
     </section>
 
-    <section class="home-gallery" id="gallery" aria-labelledby="home-gallery-title">
-      <header class="home-section-heading">
-        <div><p class="home-eyebrow">02 / GALLERY</p><h2 id="home-gallery-title">Gallary<span aria-hidden="true">.</span></h2></div>
-        <a href="/gallery/">全部照片 <span aria-hidden="true">↗</span></a>
-      </header>
-      <PhotoGallery featured />
-    </section>
-
-    <section class="home-notes" id="articles" aria-labelledby="home-notes-title">
-      <header class="home-section-heading">
-        <div><p class="home-eyebrow">03 / WRITING</p><h2 id="home-notes-title">技术贴<span aria-hidden="true">.</span></h2></div>
-        <a href="/writing/">全部技术贴 <span aria-hidden="true">↗</span></a>
-      </header>
-      <div class="home-note-layout">
-        <div class="home-note-context">
-          <p>Unity URP 渲染实现<br />GAMES 系列课程笔记<br />图形学研究记录</p>
-          <a href="/editor/">本机编辑器 <span aria-hidden="true">↗</span></a>
+    <!-- 03 / WRITING -->
+    <section class="lh-section" id="articles" aria-labelledby="lh-notes-heading">
+      <header class="lh-section-head">
+        <div>
+          <p class="lh-eyebrow">03 / TECHNICAL WRITING</p>
+          <h2 id="lh-notes-heading">渲染实现与图形学技术贴</h2>
         </div>
-        <div class="home-note-list">
-          {notes.map((note, index) => (
-            <a href={`/writing/${getWritingSlug(note.id)}/`}>
-              <span class="home-note-number">{String(index + 1).padStart(2, "0")}</span>
-              <div><p>{note.data.course}</p><h3>{note.data.title}</h3></div>
-              <span class="home-note-arrow" aria-hidden="true">↗</span>
+        <a class="lh-head-link" href="/writing/">
+          全部技术贴 <span aria-hidden="true">↗</span>
+        </a>
+      </header>
+
+      <div class="lh-notes-grid">
+        <div class="lh-notes-intro">
+          <p>
+            记录 Unity URP 渲染管线特性（GTAO / SSR / TAA / 体积光）、NTC 神经纹理压缩、SHM 有向距离场烘焙及 GAMES 系列推导笔记。
+          </p>
+          <div class="lh-notes-links">
+            <a href="/writing/">进入技术贴目录 ↗</a>
+            <a href="/gallery/">浏览个人照片墙 ↗</a>
+          </div>
+        </div>
+
+        <div class="lh-notes-list">
+          {notes.map((note, idx) => (
+            <a class="lh-note-item" href={`/writing/${getWritingSlug(note.id)}/`}>
+              <span class="lh-note-idx">{String(idx + 1).padStart(2, "0")}</span>
+              <div class="lh-note-copy">
+                <span class="lh-note-cat">{note.data.course}</span>
+                <h3>{note.data.title}</h3>
+              </div>
+              <span class="lh-note-arrow" aria-hidden="true">↗</span>
             </a>
           ))}
         </div>
       </div>
     </section>
 
-    <div class="home-closing">
-      <span>{profile.name} / 孙浩然</span>
-      <div><a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a></div>
-    </div>
+    <!-- CLOSING BAR -->
+    <footer class="lh-closing">
+      <span>孙浩然 / {profile.name} · ENGINE TECHNICAL ARTIST</span>
+      <nav aria-label="页面底部快捷入口">
+        <a href="/portfolio/">作品集 ↗</a>
+        <a href="/resume/">简历 ↗</a>
+        <a href="/writing/">技术贴 ↗</a>
+        <a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+      </nav>
+    </footer>
   </div>
 </BaseLayout>
+
+<style>
+  :global(body:has(.lfc-home)) {
+    background-color: #0a0809 !important;
+    color: #f3efea !important;
+  }
+
+  :global(body:has(.lfc-home) main) {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .lfc-home {
+    --bg-canvas: #0a0809;
+    --bg-panel: #120e10;
+    --bg-panel-hover: #181215;
+    --bg-subtle: #0e0b0d;
+    --lfc-crimson: #c8162d;
+    --lfc-crimson-bright: #df1d37;
+    --lfc-crimson-tint: rgba(200, 22, 45, 0.12);
+    --lfc-crimson-line: rgba(216, 25, 51, 0.34);
+    --lfc-gold: #dfc07c;
+    --lfc-gold-dim: rgba(223, 192, 124, 0.72);
+    --lfc-gold-line: rgba(223, 192, 124, 0.24);
+    --line-hair: rgba(243, 239, 234, 0.08);
+    --line-mid: rgba(243, 239, 234, 0.14);
+    --txt-1: #f3efea;
+    --txt-2: #bcb2ab;
+    --txt-3: #837973;
+    --font-sans: "Barlow", "Noto Sans SC Variable", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "Noto Sans SC Variable", ui-monospace, SFMono-Regular, monospace;
+
+    width: min(1180px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: clamp(28px, 4vw, 52px) 0 clamp(64px, 7vw, 96px);
+    font-family: var(--font-sans);
+    color: var(--txt-1);
+    box-sizing: border-box;
+  }
+
+  .lfc-home *,
+  .lfc-home *::before,
+  .lfc-home *::after {
+    box-sizing: border-box;
+  }
+
+  /* HERO */
+  .lh-hero {
+    padding-bottom: clamp(40px, 5vw, 64px);
+    border-bottom: 1px solid var(--line-hair);
+  }
+
+  .lh-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 20px;
+    padding-bottom: 20px;
+    margin-bottom: clamp(28px, 4vw, 44px);
+    border-bottom: 1px solid var(--line-hair);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    color: var(--txt-3);
+  }
+
+  .lh-mono-kicker {
+    color: var(--lfc-gold);
+  }
+
+  .lh-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(320px, 0.82fr);
+    gap: clamp(28px, 4vw, 52px);
+    align-items: stretch;
+  }
+
+  .lh-hero-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .lh-badge-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--lfc-gold);
+  }
+
+  .lh-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lfc-crimson-bright);
+    box-shadow: 0 0 0 3px rgba(216, 25, 51, 0.2);
+  }
+
+  .lh-identity h1 {
+    margin: 0;
+    font-size: clamp(40px, 5.2vw, 60px);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    color: var(--txt-1);
+  }
+
+  .lh-accent-mark {
+    color: var(--lfc-crimson-bright);
+    margin-left: 2px;
+  }
+
+  .lh-role {
+    margin: 12px 0 0;
+    font-size: clamp(17px, 1.8vw, 20px);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--lfc-gold);
+  }
+
+  .lh-lead {
+    margin: 0;
+    max-width: 60ch;
+    font-size: 15.5px;
+    line-height: 1.78;
+    color: var(--txt-2);
+  }
+
+  .lh-key-facts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 0;
+    padding: 16px 18px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line-hair);
+    border-left: 2px solid var(--lfc-crimson);
+  }
+
+  .lh-key-facts > div {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .lh-key-facts dt {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--txt-3);
+  }
+
+  .lh-key-facts dd {
+    margin: 0;
+    color: var(--txt-1);
+  }
+
+  .lh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 4px;
+  }
+
+  .lh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+
+  .lh-btn-primary {
+    background: var(--lfc-crimson);
+    border: 1px solid var(--lfc-crimson-bright);
+    color: #fff;
+  }
+
+  .lh-btn-primary:hover {
+    background: var(--lfc-crimson-bright);
+  }
+
+  .lh-btn-secondary {
+    background: rgba(223, 192, 124, 0.08);
+    border: 1px solid var(--lfc-gold-line);
+    color: var(--lfc-gold);
+  }
+
+  .lh-btn-secondary:hover {
+    background: rgba(223, 192, 124, 0.16);
+    border-color: var(--lfc-gold);
+  }
+
+  .lh-btn-ghost {
+    background: transparent;
+    border: 1px solid var(--line-mid);
+    color: var(--txt-2);
+  }
+
+  .lh-btn-ghost:hover {
+    border-color: rgba(243, 239, 234, 0.32);
+    color: var(--txt-1);
+    background: var(--bg-panel);
+  }
+
+  .lh-hero-visual {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line-mid);
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+
+  .lh-vortex-frame {
+    position: relative;
+    flex: 1;
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .lh-visual-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    border-top: 1px solid var(--line-hair);
+    background: var(--bg-panel);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--txt-3);
+  }
+
+  .lh-visual-caption a {
+    color: var(--lfc-gold);
+    text-decoration: none;
+  }
+
+  .lh-visual-caption a:hover {
+    text-decoration: underline;
+  }
+
+  /* ANFIELD SPOTLIGHT */
+  .lh-spotlight {
+    padding: clamp(32px, 4vw, 48px) 0;
+    border-bottom: 1px solid var(--line-hair);
+  }
+
+  .lh-spotlight-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    background: var(--bg-panel);
+    border: 1px solid var(--line-mid);
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    transition: border-color 0.22s ease, background-color 0.22s ease;
+  }
+
+  .lh-spotlight-card:hover {
+    border-color: var(--lfc-gold-line);
+    background: var(--bg-panel-hover);
+  }
+
+  .lh-spotlight-media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #070506;
+    overflow: hidden;
+  }
+
+  .lh-spotlight-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+  }
+
+  .lh-spotlight-card:hover .lh-spotlight-media img {
+    transform: scale(1.025);
+  }
+
+  .lh-spotlight-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: clamp(22px, 3vw, 36px);
+    border-left: 1px solid var(--line-hair);
+  }
+
+  .lh-spotlight-body h2 {
+    margin: 0;
+    font-size: clamp(22px, 2.3vw, 28px);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--txt-1);
+  }
+
+  .lh-spotlight-body p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: var(--txt-2);
+  }
+
+  .lh-inline-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    color: var(--lfc-gold);
+  }
+
+  /* SECTIONS */
+  .lh-section {
+    padding: clamp(44px, 6vw, 72px) 0;
+    border-bottom: 1px solid var(--line-hair);
+  }
+
+  .lh-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: clamp(24px, 3.5vw, 36px);
+  }
+
+  .lh-eyebrow {
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    color: var(--lfc-gold);
+    text-transform: uppercase;
+  }
+
+  .lh-section-head h2 {
+    margin: 0;
+    font-size: clamp(24px, 2.8vw, 32px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--txt-1);
+  }
+
+  .lh-head-link {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--lfc-gold);
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--lfc-gold-line);
+    transition: border-color 0.18s ease, color 0.18s ease;
+  }
+
+  .lh-head-link:hover {
+    color: var(--txt-1);
+    border-color: var(--lfc-gold);
+  }
+
+  /* WORKS GRID */
+  .lh-works-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .lh-work-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-panel);
+    border: 1px solid var(--line-hair);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .lh-work-card:hover {
+    border-color: var(--lfc-crimson-line);
+    background: var(--bg-panel-hover);
+  }
+
+  .lh-work-thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #070506;
+    border-bottom: 1px solid var(--line-hair);
+    overflow: hidden;
+  }
+
+  .lh-work-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .lh-work-card:hover .lh-work-thumb img {
+    transform: scale(1.025);
+  }
+
+  .lh-work-pill {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 5px 11px;
+    background: rgba(10, 8, 9, 0.86);
+    border: 1px solid var(--lfc-gold-line);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--lfc-gold);
+    backdrop-filter: blur(6px);
+  }
+
+  .lh-work-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 10px;
+    padding: 20px 22px 22px;
+  }
+
+  .lh-work-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--txt-3);
+  }
+
+  .lh-work-idx {
+    color: var(--lfc-gold-dim);
+  }
+
+  .lh-status {
+    padding: 2px 7px;
+    border: 1px solid var(--line-mid);
+    color: var(--txt-2);
+    font-size: 10.5px;
+  }
+
+  .lh-status.is-ongoing {
+    border-color: var(--lfc-crimson-line);
+    color: #f08a97;
+    background: var(--lfc-crimson-tint);
+  }
+
+  .lh-work-body h3 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--txt-1);
+  }
+
+  .lh-work-desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--txt-2);
+    flex: 1;
+  }
+
+  .lh-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+  }
+
+  .lh-tag-row li {
+    padding: 3px 8px;
+    background: rgba(243, 239, 234, 0.04);
+    border: 1px solid var(--line-hair);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--txt-3);
+  }
+
+  /* EXPERIENCE DOSSIER */
+  .lh-dossier {
+    border-top: 1px solid var(--line-mid);
+  }
+
+  .lh-dossier-row {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 28px;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--line-hair);
+  }
+
+  .lh-dossier-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .lh-period {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--lfc-gold);
+  }
+
+  .lh-kind {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--txt-3);
+  }
+
+  .lh-dossier-main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lh-org-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+  }
+
+  .lh-org-logos {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    background: rgba(243, 239, 234, 0.035);
+    border: 1px solid var(--line-mid);
+    border-radius: 2px;
+  }
+
+  .lh-emblem {
+    display: block;
+    height: 26px;
+    width: auto;
+    max-width: 130px;
+    object-fit: contain;
+  }
+
+  .lh-emblem-sub {
+    display: block;
+    height: 18px;
+    width: auto;
+    max-width: 92px;
+    object-fit: contain;
+    padding-left: 8px;
+    border-left: 1px solid var(--line-mid);
+    opacity: 0.9;
+  }
+
+  .lh-org-titles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 10px;
+  }
+
+  .lh-org-titles h3 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--txt-1);
+  }
+
+  .lh-dept {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--lfc-gold-dim);
+  }
+
+  .lh-subrole {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--txt-2);
+  }
+
+  .lh-subrole strong {
+    color: var(--txt-1);
+    font-weight: 500;
+  }
+
+  .lh-bullets {
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .lh-bullets li {
+    position: relative;
+    padding-left: 15px;
+    font-size: 14.5px;
+    line-height: 1.68;
+    color: var(--txt-2);
+  }
+
+  .lh-bullets li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 5px;
+    height: 5px;
+    background: var(--lfc-crimson-bright);
+  }
+
+  .lh-bullets li strong {
+    color: var(--txt-1);
+    font-weight: 600;
+  }
+
+  /* SKILL STRIP */
+  .lh-skill-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 28px;
+    background: var(--line-hair);
+    border: 1px solid var(--line-hair);
+  }
+
+  .lh-skill-cell {
+    background: var(--bg-panel);
+    padding: 18px 20px;
+  }
+
+  .lh-skill-cell h3 {
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--lfc-gold);
+  }
+
+  .lh-skill-cell ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .lh-skill-cell li {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--txt-2);
+  }
+
+  /* NOTES */
+  .lh-notes-grid {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.38fr) minmax(0, 0.62fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .lh-notes-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 22px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line-hair);
+    border-top: 2px solid var(--lfc-gold);
+  }
+
+  .lh-notes-intro p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: var(--txt-2);
+  }
+
+  .lh-notes-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lh-notes-links a {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--lfc-gold);
+    text-decoration: none;
+  }
+
+  .lh-notes-links a:hover {
+    text-decoration: underline;
+  }
+
+  .lh-notes-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line-mid);
+  }
+
+  .lh-note-item {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 8px;
+    border-bottom: 1px solid var(--line-hair);
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.18s ease, padding-left 0.18s ease;
+  }
+
+  .lh-note-item:hover {
+    background: var(--bg-panel);
+    padding-left: 14px;
+  }
+
+  .lh-note-idx {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--lfc-crimson-bright);
+  }
+
+  .lh-note-cat {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--txt-3);
+  }
+
+  .lh-note-copy h3 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--txt-1);
+  }
+
+  .lh-note-arrow {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--lfc-gold);
+    text-align: right;
+  }
+
+  /* CLOSING */
+  .lh-closing {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 24px;
+    padding-top: 28px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--txt-3);
+  }
+
+  .lh-closing nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .lh-closing a {
+    color: var(--txt-2);
+    text-decoration: none;
+  }
+
+  .lh-closing a:hover {
+    color: var(--lfc-gold);
+  }
+
+  @media (max-width: 920px) {
+    .lh-hero-grid,
+    .lh-spotlight-card,
+    .lh-notes-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .lh-spotlight-body {
+      border-left: 0;
+      border-top: 1px solid var(--line-hair);
+    }
+
+    .lh-works-grid,
+    .lh-skill-strip {
+      grid-template-columns: 1fr;
+    }
+
+    .lh-dossier-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .lfc-home {
+      width: calc(100% - 32px);
+    }
+
+    .lh-key-facts > div {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+  }
+</style>

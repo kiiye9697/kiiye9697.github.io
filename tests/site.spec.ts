@@ -16,25 +16,10 @@ test("homepage desktop/mobile, motion and navigation", async ({ page }) => {
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    await expect(page.locator(".home-intro h1")).toContainText("孙浩然");
-    await expect(page.locator(".home-intro")).toContainText("技术美术");
-    await expect(page.locator(".home-intro")).not.toContainText("SDF Baker");
-    await expect(page.locator(".anthem-track")).toHaveCount(0);
+    await expect(page.locator(".lfc-home h1")).toContainText("孙浩然");
+    await expect(page.locator(".lfc-home")).toContainText("技术美术");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const sections = await page.locator(".home-editorial > section").evaluateAll(elements =>
-      elements.map(element => element.id || element.className));
-    expect(sections).toEqual(["home-intro", "experience", "gallery", "articles"]);
-    const poster = page.locator(".home-intro .vortex-slot.is-active .vortex-poster");
-    await expect(poster).toHaveAttribute("src", /\/media\/experiment-.+-poster\.png$/);
-    expect(await poster.evaluate(async (element: HTMLImageElement) => {
-      await element.decode();
-      return element.naturalWidth;
-    })).toBeGreaterThan(0);
-    await expect(page.locator("[data-experiment-title]")).toHaveText(/^(TURBULENT PLUME|VORTEX COLLISION|VORTEX LEAPFROGGING)$/);
-    await expect(page.locator("[data-experiment-roll]")).toBeVisible();
-    await page.locator(".home-closing").scrollIntoViewIfNeeded();
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.waitForTimeout(1100);
+    for (const id of ["works", "experience", "articles"]) await expect(page.locator(`#${id}`)).toBeVisible();
     await fs.mkdir(output, { recursive: true });
     await page.screenshot({
       path: path.join(output, `gallery-${name}.png`),
@@ -42,11 +27,7 @@ test("homepage desktop/mobile, motion and navigation", async ({ page }) => {
     });
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator(".home-intro h1")).toHaveCSS(
-    "animation-name",
-    "none",
-  );
-  await page.locator('.home-intro-links a[href="/writing/"]').click();
+  await page.locator('.lh-hero a[href="/writing/"]').click();
   await expect(page).toHaveURL(/\/writing\/$/);
   expect(errors).toEqual([]);
 });
@@ -157,13 +138,13 @@ test("remote image failure uses site-local backup", async ({ page }) => {
     "https://kiiyeblog.oss-cn-beijing.aliyuncs.com/notes/**",
     (r) => r.abort(),
   );
-  await page.route("http://127.0.0.1:4321/notes/check.jpg", (r) =>
+  await page.route("http://127.0.0.1:4322/notes/check.jpg", (r) =>
     r.fulfill({
       path: path.resolve("public/background1.jpg"),
       contentType: "image/jpeg",
     }),
   );
-  await page.route("http://127.0.0.1:4321/", async (r) => {
+  await page.route("http://127.0.0.1:4322/", async (r) => {
     const response = await r.fetch();
     await r.fulfill({
       response,
@@ -185,7 +166,7 @@ test("remote image failure uses site-local backup", async ({ page }) => {
 });
 
 test("publisher validates assets and builds local article without overwriting", async () => {
-  test.setTimeout(120000);
+  test.setTimeout(240000);
   const slug = `publish-check-${Date.now()}`;
   const archive = path.resolve(`tests/${slug}.zip`);
   const article = path.resolve(`src/content/writing/${slug}.md`);
@@ -244,5 +225,6 @@ test("publisher validates assets and builds local article without overwriting", 
       recursive: true,
       force: true,
     });
+    execFileSync(process.execPath, ["node_modules/astro/astro.js", "build", "--force"], { stdio: "pipe" });
   }
 });

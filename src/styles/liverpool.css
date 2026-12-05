@@ -1,0 +1,934 @@
+/* ==========================================================================
+   ANFIELD NIGHT EDITORIAL THEME — Liverpool Heritage Crimson & Champagne Gold
+   Cohesive luxury editorial design layer across Home, Portfolio Showcase,
+   Resume, Technical Writing, and Personal Gallery.
+   ========================================================================== */
+
+:root {
+  --kop-red: #d81933;
+  --kop-red-bright: #f02845;
+  --kop-red-deep: #7a0c1d;
+  --kop-gold: #e4be74;
+  --kop-gold-soft: rgba(228, 190, 116, 0.22);
+  --kop-obsidian: #0a0809;
+  --kop-surface: #120d0f;
+  --kop-surface-elevated: #191114;
+  --kop-ivory: #f4efe6;
+  --kop-muted: #a69c9e;
+  --kop-rule: rgba(228, 190, 116, 0.15);
+  --kop-rule-red: rgba(216, 25, 51, 0.34);
+
+  /* Override ECHO & Legacy variables for seamless cross-page unity */
+  --echo-green: #d81933;
+  --ink: #f4efe6;
+  --muted: #a69c9e;
+  --line: rgba(228, 190, 116, 0.16);
+  --gold: #e4be74;
+  --gold-strong: #f0cf88;
+}
+
+/* ---------- 1. Global Atmospheric Canvas ---------- */
+body,
+body.gallery-page {
+  --ink: var(--kop-ivory);
+  --muted: var(--kop-muted);
+  --line: var(--kop-rule);
+  --acid: var(--kop-gold);
+  background:
+    radial-gradient(65rem 38rem at 14% 0%, rgba(216, 25, 51, 0.13), transparent 70%),
+    radial-gradient(48rem 32rem at 88% 8%, rgba(228, 190, 116, 0.07), transparent 72%),
+    var(--kop-obsidian) !important;
+  color: var(--kop-ivory);
+}
+
+/* Silence legacy distracting grid/stripes so artwork & typography breathe */
+body::before,
+body::after,
+.site-bg {
+  opacity: 0.12 !important;
+  animation: none !important;
+}
+
+::selection,
+.gallery-page ::selection {
+  background: var(--kop-red);
+  color: #fff;
+}
+
+.reading-progress,
+.gallery-page .reading-progress {
+  background: linear-gradient(90deg, var(--kop-red), var(--kop-gold)) !important;
+}
+
+/* ---------- 2. Unified Navigation & Footer Chrome ---------- */
+.site-nav,
+.gallery-page .site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: min(1360px, calc(100% - 6%));
+  margin: 14px auto 0;
+  padding: 12px 22px !important;
+  background: rgba(14, 9, 11, 0.82) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  border: 1px solid rgba(228, 190, 116, 0.16) !important;
+  border-bottom-color: rgba(216, 25, 51, 0.38) !important;
+  border-radius: 8px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
+}
+
+.brand {
+  gap: 12px;
+}
+
+.anfield-crest-pill {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: linear-gradient(145deg, rgba(216, 25, 51, 0.24), rgba(228, 190, 116, 0.08));
+  border: 1px solid rgba(216, 25, 51, 0.45);
+  box-shadow: 0 0 20px rgba(216, 25, 51, 0.22);
+  flex-shrink: 0;
+}
+
+.anfield-crest-pill img {
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+
+.brand strong,
+.gallery-page .brand strong {
+  font: 600 21px/1.05 "Barlow", sans-serif !important;
+  letter-spacing: 0.09em;
+  color: var(--kop-ivory);
+}
+
+.brand .echo-brand-dot {
+  color: var(--kop-red-bright) !important;
+}
+
+.brand small,
+.gallery-page .brand small {
+  display: block !important;
+  font: 9px/1.6 "IBM Plex Mono", monospace;
+  letter-spacing: 0.12em;
+  color: var(--kop-gold) !important;
+  opacity: 0.85;
+}
+
+.nav-links {
+  background: rgba(255, 245, 232, 0.03);
+  border: 1px solid rgba(228, 190, 116, 0.12);
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+
+.nav-links a,
+.gallery-page .nav-links a {
+  color: var(--kop-muted);
+  font-size: 13.5px;
+  padding: 7px 14px;
+  border-radius: 4px;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.nav-links a:hover,
+.gallery-page .nav-links a:hover {
+  color: var(--kop-ivory) !important;
+  box-shadow: none !important;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.nav-links a[aria-current="page"],
+.gallery-page .nav-links a[aria-current="page"] {
+  color: var(--kop-gold) !important;
+  background: rgba(216, 25, 51, 0.18) !important;
+  box-shadow: inset 0 -2px 0 var(--kop-red-bright) !important;
+}
+
+.nav-cta,
+.gallery-page .nav-cta {
+  padding: 8px 16px !important;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600 !important;
+  color: var(--kop-ivory) !important;
+  background: linear-gradient(135deg, rgba(216, 25, 51, 0.88), rgba(150, 14, 34, 0.92)) !important;
+  border: 1px solid rgba(240, 40, 69, 0.55) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.nav-cta:hover,
+.gallery-page .nav-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  color: #fff !important;
+  box-shadow: 0 8px 24px rgba(216, 25, 51, 0.36);
+}
+
+.site-footer,
+.gallery-page .site-footer {
+  width: min(1320px, calc(100% - 8%)) !important;
+  margin: 40px auto 0 !important;
+  padding: 28px 0 42px !important;
+  border-top: 1px solid var(--kop-rule) !important;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font: 11px/1.6 "IBM Plex Mono", monospace;
+  color: var(--kop-muted);
+}
+
+.footer-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--kop-ivory);
+}
+
+.footer-liverbird {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  opacity: 0.85;
+}
+
+.footer-motto {
+  letter-spacing: 0.15em;
+  color: var(--kop-gold);
+  opacity: 0.82;
+}
+
+.echo-footer-links a:hover {
+  color: var(--kop-gold);
+}
+
+/* ---------- 3. Brand Vector Emblems & Chips ---------- */
+.home-timeline-brand-row,
+.r-emblem-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.brand-emblem {
+  height: 36px;
+  width: auto;
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.brand-emblem:hover {
+  transform: translateY(-1px);
+}
+
+.brand-logo-chip {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+  background: #f6f3ec;
+  padding: 5px 10px;
+  border-radius: 5px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+/* ---------- 4. Homepage Editorial Refinements ---------- */
+.home-editorial {
+  --home-text: var(--kop-ivory);
+  --home-muted: var(--kop-muted);
+  --home-rule: var(--kop-rule);
+  --home-accent: var(--kop-gold);
+}
+
+.home-editorial .home-handle {
+  color: var(--kop-gold);
+  letter-spacing: 0.14em;
+}
+
+.home-intro h1 > span,
+.home-section-heading h2 > span {
+  color: var(--kop-red-bright) !important;
+}
+
+.home-role > span {
+  color: var(--kop-red-bright);
+}
+
+.home-intro-links a {
+  border-bottom-color: rgba(216, 25, 51, 0.42);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.home-intro-links a:hover {
+  border-bottom-color: var(--kop-gold);
+  color: var(--kop-gold) !important;
+}
+
+.home-intro-links a > span,
+.home-intro-bottom a > span,
+.home-section-heading > a > span,
+.home-note-arrow {
+  color: var(--kop-red-bright) !important;
+}
+
+/* Anfield 3DGS Featured Banner */
+.home-anfield > a {
+  border: 1px solid rgba(216, 25, 51, 0.35);
+  border-radius: 8px;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55);
+}
+
+.home-anfield > a img {
+  transition: transform 0.9s cubic-bezier(0.2, 0.65, 0.2, 1);
+}
+
+.home-anfield > a:hover img {
+  transform: scale(1.03);
+}
+
+.home-anfield > a > div {
+  background: linear-gradient(180deg, rgba(10, 8, 9, 0.05) 18%, rgba(16, 7, 10, 0.92) 100%);
+}
+
+.home-anfield span {
+  color: var(--kop-gold);
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.home-anfield b {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(216, 25, 51, 0.88);
+  color: #fff !important;
+  font-size: 12px;
+}
+
+/* Selected Works 2x2 Showcase Grid on Homepage */
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 38px 30px;
+}
+
+.work-card {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, rgba(25, 17, 20, 0.78), rgba(14, 10, 12, 0.9));
+  border: 1px solid var(--kop-rule);
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.work-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(216, 25, 51, 0.52);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+}
+
+.work-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 5px;
+  background: #0c090a;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.work-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.85s cubic-bezier(0.2, 0.65, 0.2, 1);
+}
+
+.work-card:hover .work-media img {
+  transform: scale(1.045);
+}
+
+.work-cta-pill {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: rgba(14, 9, 11, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(228, 190, 116, 0.35);
+  font: 11px/1.2 "IBM Plex Mono", monospace;
+  color: var(--kop-gold);
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.work-card:hover .work-cta-pill {
+  background: var(--kop-red);
+  border-color: var(--kop-red-bright);
+  color: #fff;
+}
+
+.work-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  font: 10px/1.6 "IBM Plex Mono", monospace;
+  color: var(--kop-muted);
+  letter-spacing: 0.08em;
+}
+
+.work-status {
+  color: var(--kop-gold);
+}
+
+.home-editorial .work-card h3 {
+  font-size: 21px;
+  font-weight: 550;
+  line-height: 1.4;
+  margin-top: 8px;
+  color: var(--kop-ivory);
+}
+
+.home-editorial .work-card .work-summary {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #c8c0c2;
+  margin-top: 8px;
+}
+
+.home-editorial .work-card .work-tags {
+  margin-top: auto;
+  padding-top: 14px;
+  font: 11px/1.5 "IBM Plex Mono", monospace;
+  color: var(--kop-gold);
+  opacity: 0.86;
+}
+
+.home-timeline-meta > span:last-child {
+  color: var(--kop-red-bright) !important;
+}
+
+.home-timeline-body li {
+  color: #d2cacb;
+}
+
+.home-timeline-body li::marker {
+  color: var(--kop-red-bright);
+}
+
+.home-skills {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 28px;
+}
+
+.home-skills > div:nth-child(4) {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.home-skills li {
+  border-color: rgba(228, 190, 116, 0.22);
+  background: rgba(216, 25, 51, 0.06);
+  border-radius: 3px;
+}
+
+/* ---------- 5. Portfolio Showcase (/portfolio/ & /projects/) ---------- */
+.gallery-portfolio-heading h1 i,
+.gallery-studies-intro h2 i,
+.echo-page-heading h1 > span {
+  color: var(--kop-red-bright) !important;
+}
+
+.echo-orbits span {
+  border-color: rgba(228, 190, 116, 0.18) !important;
+}
+
+.echo-orbits span:nth-child(3n) {
+  border-color: rgba(216, 25, 51, 0.48) !important;
+}
+
+.echo-signal-cross {
+  color: var(--kop-gold) !important;
+}
+
+.gallery-feature {
+  background: transparent !important;
+  padding: 46px 0 12px;
+}
+
+.gallery-number {
+  color: var(--kop-red-bright) !important;
+}
+
+.gallery-artwork {
+  border: 1px solid rgba(228, 190, 116, 0.22) !important;
+  border-radius: 8px;
+  background: #0d090b !important;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
+}
+
+.gallery-image-link {
+  background: linear-gradient(135deg, var(--kop-red), #9e1025) !important;
+  color: #fff !important;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.gallery-feature-links a {
+  color: var(--kop-gold) !important;
+}
+
+.gallery-feature-links a:hover,
+.gallery-page .gallery-text-link:hover,
+.gallery-study:hover h3 {
+  color: var(--kop-red-bright) !important;
+}
+
+.gallery-study:hover {
+  background: rgba(216, 25, 51, 0.06) !important;
+}
+
+.gallery-upcoming {
+  background: linear-gradient(135deg, rgba(28, 15, 19, 0.85), rgba(14, 10, 12, 0.92)) !important;
+  border: 1px solid var(--kop-rule) !important;
+  border-radius: 8px;
+}
+
+.gallery-upcoming-mark {
+  color: rgba(216, 25, 51, 0.16) !important;
+}
+
+.gallery-status-dot,
+.echo-small-dot {
+  background: var(--kop-red-bright) !important;
+}
+
+/* ---------- 6. Resume Page (/resume/) ---------- */
+.resume-page {
+  width: min(1100px, calc(100% - 10%));
+  margin: 0 auto;
+  padding: 56px 0 96px;
+  color: var(--kop-ivory);
+}
+
+.resume-head {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 32px;
+  align-items: end;
+  padding: 38px 40px;
+  border-radius: 10px;
+  background:
+    radial-gradient(40rem 22rem at 0% 0%, rgba(216, 25, 51, 0.18), transparent 72%),
+    linear-gradient(155deg, rgba(26, 16, 19, 0.92), rgba(13, 9, 11, 0.96));
+  border: 1px solid rgba(228, 190, 116, 0.2);
+  box-shadow: 0 26px 68px rgba(0, 0, 0, 0.5);
+}
+
+.resume-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--kop-red-bright), var(--kop-gold));
+}
+
+.resume-watermark-crest {
+  position: absolute;
+  right: 28px;
+  top: -12px;
+  width: 170px;
+  height: auto;
+  opacity: 0.065;
+  pointer-events: none;
+  filter: grayscale(0.2);
+}
+
+.resume-head .eyebrow {
+  font: 11px/1.8 "IBM Plex Mono", monospace;
+  color: var(--kop-gold);
+  letter-spacing: 0.16em;
+}
+
+.resume-head h1 {
+  font: 600 clamp(48px, 6.5vw, 82px)/1.08 "Noto Sans SC Variable", sans-serif;
+  letter-spacing: -0.04em;
+  margin: 8px 0 10px;
+}
+
+.resume-head h1 i {
+  font-style: normal;
+  color: var(--kop-red-bright);
+}
+
+.resume-subline {
+  font-size: 16px;
+  color: #dfd7d8;
+  margin-bottom: 10px !important;
+}
+
+.resume-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font: 12.5px/1.7 "IBM Plex Mono", monospace;
+  color: var(--kop-muted);
+}
+
+.resume-contact a:hover {
+  color: var(--kop-gold);
+}
+
+.resume-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.resume-actions a {
+  padding: 11px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid rgba(228, 190, 116, 0.25);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 5px;
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.resume-actions a.primary {
+  background: linear-gradient(135deg, var(--kop-red), #9e1025);
+  border-color: rgba(240, 40, 69, 0.6);
+  color: #fff;
+}
+
+.resume-actions a:hover {
+  transform: translateY(-2px);
+  border-color: var(--kop-gold);
+  color: var(--kop-gold);
+}
+
+.resume-actions a.primary:hover {
+  color: #fff;
+  filter: brightness(1.08);
+}
+
+.resume-sec {
+  padding-top: 54px;
+}
+
+.resume-sec > h2 {
+  font: 600 11.5px/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.18em;
+  color: var(--kop-gold);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.resume-sec > h2::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--kop-red-bright);
+  flex-shrink: 0;
+}
+
+.resume-sec > h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--kop-rule);
+}
+
+.r-card {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 32px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--kop-rule);
+}
+
+.r-card .when {
+  font: 11.5px/1.85 "IBM Plex Mono", monospace;
+  color: var(--kop-muted);
+}
+
+.r-card .when b {
+  display: block;
+  color: var(--kop-ivory);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.r-card .when span {
+  color: var(--kop-red-bright);
+}
+
+.r-card .who {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.r-card h3 {
+  font-size: 22px;
+  font-weight: 550;
+  color: var(--kop-ivory);
+}
+
+.r-card .dept {
+  color: var(--kop-muted);
+  font-size: 14px;
+}
+
+.r-card .role {
+  margin-top: 8px !important;
+  font-size: 13.5px;
+  color: var(--kop-gold);
+}
+
+.r-card ul {
+  margin: 16px 0 0;
+  padding-left: 18px;
+}
+
+.r-card li {
+  font-size: 13.5px;
+  line-height: 1.95;
+  color: #d0c8ca;
+  margin-bottom: 7px;
+}
+
+.r-card li strong {
+  color: var(--kop-ivory);
+  font-weight: 600;
+}
+
+.r-card li::marker {
+  color: var(--kop-red-bright);
+}
+
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 42px;
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--kop-rule);
+  align-items: baseline;
+}
+
+.skill-row h3 {
+  font: 12px/1.6 "IBM Plex Mono", monospace;
+  color: var(--kop-gold);
+}
+
+.skill-row ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-row li {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(228, 190, 116, 0.2);
+  background: rgba(216, 25, 51, 0.07);
+  color: var(--kop-ivory);
+}
+
+/* ---------- 7. Technical Writing (/writing/) & Gallery (/gallery/) ---------- */
+.writing-editorial-shell {
+  padding-top: 52px;
+}
+
+.writing-masthead {
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--kop-rule);
+  margin-bottom: 30px;
+}
+
+.writing-masthead h1 {
+  font: 500 clamp(54px, 8vw, 112px)/1.02 "Barlow", "Noto Sans SC Variable", sans-serif;
+  letter-spacing: -0.04em;
+  margin: 16px 0 14px;
+}
+
+.writing-masthead h1 span {
+  color: var(--kop-red-bright);
+}
+
+.writing-masthead p {
+  color: var(--kop-muted);
+  font-size: 14px;
+}
+
+.writing-filters {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.writing-filters input,
+.writing-filters select {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid var(--kop-rule);
+  background: rgba(22, 14, 17, 0.88);
+  color: var(--kop-ivory);
+  font-size: 13.5px;
+}
+
+.writing-filters input:focus,
+.writing-filters select:focus {
+  outline: none;
+  border-color: var(--kop-gold);
+}
+
+.writing-filters a {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 6px;
+  border: 1px solid rgba(216, 25, 51, 0.45);
+  background: rgba(216, 25, 51, 0.14);
+  color: var(--kop-gold);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.article-card {
+  background: linear-gradient(155deg, rgba(25, 16, 20, 0.82), rgba(14, 10, 12, 0.92)) !important;
+  border: 1px solid var(--kop-rule) !important;
+  border-radius: 8px !important;
+  transition: transform 0.22s ease, border-color 0.22s ease !important;
+}
+
+.article-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(216, 25, 51, 0.55) !important;
+}
+
+.place-filters button {
+  border-radius: 4px !important;
+  transition: all 0.2s ease;
+}
+
+.place-filters button[aria-pressed="true"] {
+  background: var(--kop-red) !important;
+  border-color: var(--kop-red-bright) !important;
+  color: #fff !important;
+}
+
+/* ---------- 8. Responsive Polish ---------- */
+@media (max-width: 900px) {
+  .works-grid,
+  .skill-grid {
+    grid-template-columns: 1fr;
+  }
+  .resume-head {
+    grid-template-columns: 1fr;
+    padding: 28px 24px;
+  }
+  .r-card {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .home-skills {
+    grid-template-columns: 1fr;
+  }
+  .writing-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-nav,
+  .gallery-page .site-nav {
+    width: calc(100% - 24px);
+    padding: 10px 12px !important;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .anfield-crest-pill {
+    width: 28px;
+    height: 28px;
+  }
+  .anfield-crest-pill img {
+    width: 17px;
+    height: 17px;
+  }
+  .brand strong,
+  .gallery-page .brand strong {
+    font-size: 18px !important;
+  }
+  .brand small,
+  .gallery-page .brand small {
+    display: none !important;
+  }
+  .nav-cta,
+  .gallery-page .nav-cta {
+    padding: 6px 10px !important;
+    font-size: 11.5px;
+  }
+  .nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 3px 4px;
+  }
+  .nav-links a,
+  .gallery-page .nav-links a {
+    padding: 5px 6px;
+    font-size: 11.5px;
+  }
+  .site-footer,
+  .gallery-page .site-footer {
+    width: calc(100% - 24px) !important;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .echo-footer-links {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}

@@ -22,18 +22,19 @@ test('NTC explanation, linked material selector and A/B divider', async ({ page 
 
 test('report separates general principles from case implementation', async ({ page }) => {
   await page.goto('/writing/31-ntc-unity-material-texture-compression/', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { name: 'NTC 的基本原理', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Unity 案例的实现', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Method', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Implementation', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: '误差指标怎么读', exact: true })).toBeVisible();
 });
 
 
 test('portfolio NTC card opens the showcase directly', async ({ page }) => {
   await page.goto('/portfolio/', { waitUntil: 'domcontentloaded' });
-  const card=page.locator('.gallery-study').filter({hasText:'NTC 材质纹理压缩与 Unity 接入'});
+  const card=page.locator('.lps-plate#ntc-texture-compression .lps-stage');
   await expect(card).toHaveAttribute('href','/ntc/');
-  await expect(card.locator('img')).toHaveAttribute('alt',/NTC.*实际画面/);
+  await expect(card.locator('img')).toHaveAttribute('alt',/NTC.*画面/);
   await card.click();
   await expect(page).toHaveURL(/\/ntc\/$/);
   await expect(page.locator('h1')).toHaveText('NTC 材质纹理压缩');
 });
+

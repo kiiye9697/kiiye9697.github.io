@@ -1,41 +1,268 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import EchoSignal from "../components/EchoSignal.astro";
 import GalleryCollection from "../components/GalleryCollection.astro";
 import { profile } from "../lib/resume";
 ---
 
 <BaseLayout
   gallery
-  title={`作品集 | ${profile.name}`}
-  description="孙浩然的技术美术与渲染作品集"
+  title={`作品集 | ${profile.nameReal} (${profile.name})`}
+  description="孙浩然的技术美术、实时渲染管线与神经渲染工程作品集"
 >
-  <div class="gallery-shell">
-    <header class="gallery-page-heading gallery-portfolio-heading">
-      <span class="gallery-micro">PORTFOLIO / 孙浩然</span>
-      <div class="gallery-hero-composition">
-        <h1>
-          Selected
-          <br />
-          <i>works.</i>
-        </h1>
-        <EchoSignal label="WORK / AN OPEN-ENDED PRACTICE" />
+  <div class="lfc-portfolio">
+    <header class="lp-header">
+      <div class="lp-topbar">
+        <span class="lp-kicker">PORTFOLIO · {profile.nameReal} / {profile.name}</span>
+        <span class="lp-meta">REAL-TIME RENDERING · NEURAL TEXTURES · 3DGS · VULKAN</span>
       </div>
-      <div>
-        <p>
-          光、空间、系统。
-          <br />
-          一份持续生长的作品集。
-        </p>
-        <a
-          class="gallery-text-link"
-          href={profile.portfolioPdf}
-          download="Sun-Haoran-Portfolio.pdf"
-        >
-          下载作品集 PDF ↗
-        </a>
+
+      <div class="lp-hero-row">
+        <div class="lp-hero-title">
+          <h1>
+            Selected <em>works.</em>
+          </h1>
+          <p class="lp-subtitle">技术美术与实时渲染工程展陈</p>
+        </div>
+
+        <div class="lp-hero-summary">
+          <p>
+            收录 Unity URP 渲染管线扩展、神经纹理压缩（NTC）、3DGS 场景重建与 C++ / Vulkan 离线距离场烘焙工具。所有代表工程均附带实机可执行程序、Web 交互视口或完整源码解析。
+          </p>
+          <div class="lp-hero-actions">
+            <a
+              class="lp-btn lp-btn-primary"
+              href={profile.portfolioPdf}
+              download="Sun-Haoran-Portfolio.pdf"
+            >
+              下载作品集 PDF <span aria-hidden="true">↓</span>
+            </a>
+            <a class="lp-btn lp-btn-secondary" href="#selected">
+              浏览代表工程 <span aria-hidden="true">↓</span>
+            </a>
+            <a class="lp-btn lp-btn-ghost" href="/resume/">
+              查看在线简历 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
       </div>
+
+      <nav class="lp-quick-jump" aria-label="作品集快速跳转">
+        <span class="lp-jump-label">INDEX</span>
+        <a href="#portfolio">01 · Classic Sponza URP</a>
+        <a href="#anfield-3dgs">02 · Anfield 3DGS</a>
+        <a href="#ntc-texture-compression">03 · NTC Materials</a>
+        <a href="#sdf-baker">04 · SHM SDF Baker</a>
+        <a href="#research">05 · 预研与工具归档</a>
+      </nav>
     </header>
+
     <GalleryCollection />
   </div>
 </BaseLayout>
+
+<style>
+  :global(body:has(.lfc-portfolio)) {
+    background-color: #0a0809 !important;
+    color: #f3efea !important;
+  }
+
+  :global(body:has(.lfc-portfolio) main) {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .lfc-portfolio {
+    --bg-canvas: #0a0809;
+    --bg-panel: #120e10;
+    --bg-panel-hover: #181215;
+    --lfc-crimson: #c8162d;
+    --lfc-crimson-bright: #df1d37;
+    --lfc-gold: #dfc07c;
+    --lfc-gold-dim: rgba(223, 192, 124, 0.72);
+    --lfc-gold-line: rgba(223, 192, 124, 0.26);
+    --line-hair: rgba(243, 239, 234, 0.08);
+    --line-mid: rgba(243, 239, 234, 0.14);
+    --txt-1: #f3efea;
+    --txt-2: #bcb2ab;
+    --txt-3: #837973;
+    --font-sans: "Barlow", "Noto Sans SC Variable", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "Noto Sans SC Variable", ui-monospace, SFMono-Regular, monospace;
+
+    width: min(1180px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: clamp(28px, 4vw, 52px) 0 clamp(64px, 7vw, 104px);
+    font-family: var(--font-sans);
+    color: var(--txt-1);
+    box-sizing: border-box;
+  }
+
+  .lfc-portfolio *,
+  .lfc-portfolio *::before,
+  .lfc-portfolio *::after {
+    box-sizing: border-box;
+  }
+
+  .lp-header {
+    padding-bottom: clamp(32px, 4.5vw, 52px);
+    border-bottom: 1px solid var(--line-mid);
+  }
+
+  .lp-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 20px;
+    padding-bottom: 20px;
+    margin-bottom: clamp(28px, 4vw, 44px);
+    border-bottom: 1px solid var(--line-hair);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    color: var(--txt-3);
+  }
+
+  .lp-kicker {
+    color: var(--lfc-gold);
+  }
+
+  .lp-hero-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: end;
+  }
+
+  .lp-hero-title h1 {
+    margin: 0;
+    font-size: clamp(44px, 6vw, 72px);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    color: var(--txt-1);
+  }
+
+  .lp-hero-title h1 em {
+    font-style: normal;
+    color: var(--lfc-gold);
+    font-weight: 500;
+  }
+
+  .lp-subtitle {
+    margin: 14px 0 0;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--txt-2);
+  }
+
+  .lp-hero-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .lp-hero-summary p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.76;
+    color: var(--txt-2);
+  }
+
+  .lp-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .lp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+
+  .lp-btn-primary {
+    background: var(--lfc-crimson);
+    border: 1px solid var(--lfc-crimson-bright);
+    color: #fff;
+  }
+
+  .lp-btn-primary:hover {
+    background: var(--lfc-crimson-bright);
+  }
+
+  .lp-btn-secondary {
+    background: rgba(223, 192, 124, 0.08);
+    border: 1px solid var(--lfc-gold-line);
+    color: var(--lfc-gold);
+  }
+
+  .lp-btn-secondary:hover {
+    background: rgba(223, 192, 124, 0.16);
+    border-color: var(--lfc-gold);
+  }
+
+  .lp-btn-ghost {
+    background: transparent;
+    border: 1px solid var(--line-mid);
+    color: var(--txt-2);
+  }
+
+  .lp-btn-ghost:hover {
+    border-color: rgba(243, 239, 234, 0.32);
+    color: var(--txt-1);
+    background: var(--bg-panel);
+  }
+
+  .lp-quick-jump {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin-top: clamp(28px, 3.5vw, 40px);
+    padding: 13px 18px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line-hair);
+    border-left: 2px solid var(--lfc-crimson);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .lp-jump-label {
+    color: var(--lfc-gold);
+    letter-spacing: 0.1em;
+    margin-right: 4px;
+  }
+
+  .lp-quick-jump a {
+    color: var(--txt-2);
+    text-decoration: none;
+    transition: color 0.16s ease;
+  }
+
+  .lp-quick-jump a:hover {
+    color: var(--lfc-gold);
+  }
+
+  @media (max-width: 860px) {
+    .lp-hero-row {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .lfc-portfolio {
+      width: calc(100% - 32px);
+    }
+  }
+</style>

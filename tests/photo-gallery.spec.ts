@@ -3,8 +3,8 @@ import {test,expect} from '@playwright/test';
 test('full resolution loads on opening; arrows and Escape work with focus restoration',async({page})=>{
  const requests:string[]=[];page.on('request',request=>requests.push(request.url()));
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
- await page.goto('/');
- const cards=page.locator('.photo-entry');await expect(cards).toHaveCount(3);
+ await page.goto('/gallery/');
+ const cards=page.locator('.photo-entry');await expect(cards).toHaveCount(6);
  await cards.first().scrollIntoViewIfNeeded();
  await expect.poll(()=>cards.first().locator('img').evaluate((image:HTMLImageElement)=>image.complete&&image.naturalWidth>0)).toBe(true);
  expect(requests.filter(url=>url.includes('-full.webp'))).toHaveLength(0);
@@ -32,8 +32,8 @@ test('mobile gallery opens and closes without horizontal overflow',async({page})
 
 test('without JavaScript images and direct full-size links remain available',async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
- const page=await context.newPage();await page.goto('http://127.0.0.1:4321/');
- await expect(page.locator('.photo-entry')).toHaveCount(3);
+ const page=await context.newPage();await page.goto('http://127.0.0.1:4322/gallery/');
+ await expect(page.locator('.photo-entry')).toHaveCount(6);
  for(const card of await page.locator('.photo-entry').all()){
   await expect(card).toBeVisible();await expect(card.locator('.photo-open')).toHaveAttribute('href',/-full\.webp$/);
   await expect(card.locator('.photo-credit')).toContainText('来源');

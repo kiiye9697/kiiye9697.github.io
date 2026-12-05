@@ -18,13 +18,12 @@ test("gallery routes retain real content and work at narrow widths", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await expect(page.locator('main img[src$=".svg"]')).toHaveCount(0);
   }
   await page.goto("/projects/");
-  await expect(page.locator(".gallery-study")).toHaveCount(5);
-  await expect(page.locator(".gallery-upcoming a")).toHaveCount(0);
-  await page.getByRole("link", { name: /SDF Baker/ }).click();
-  await expect(page.locator("h1")).toContainText("SDF Baker");
+  await expect(page.locator(".lps-study-card")).toHaveCount(5);
+  await expect(page.locator(".lps-upcoming a")).toHaveCount(0);
+  await page.locator('a[href="/projects/sdf-baker/"]').click();
+  await expect(page.locator("h1")).toContainText("基于 SHM 方法的网格 SDF 烘焙工具");
   await expect(page.locator("main")).not.toContainText("Classic Sponza");
 });
 
@@ -36,17 +35,16 @@ test("gallery has visible content and usable links without JavaScript", async ({
     viewport: { width: 390, height: 844 },
   });
   const page = await context.newPage();
-  await page.goto("http://127.0.0.1:4321/");
+  await page.goto("http://127.0.0.1:4322/");
   await expect(page.locator("h1")).toBeVisible();
-  await expect(page.locator(".home-intro h1")).toContainText("孙浩然");
+  await expect(page.locator(".lfc-home h1")).toContainText("孙浩然");
   await expect(page.locator("#experience h2")).toBeVisible();
-  await expect(page.locator("#gallery h2")).toBeVisible();
-  await expect(page.locator(".home-intro .vortex-slot.is-active .vortex-poster")).toBeVisible();
-  await expect(page.locator(".home-intro .vortex-slot.is-active .vortex-poster")).toHaveJSProperty("naturalWidth", 640);
-  await expect(page.locator("[data-experiment-title]")).toHaveText("TURBULENT PLUME");
-  await expect(page.locator("[data-experiment-roll]")).toBeHidden();
-  await page.locator('.home-intro-links a[href="#gallery"]').click();
-  await expect(page).toHaveURL(/#gallery$/);
+  await expect(page.locator("#works h2")).toBeVisible();
+  await expect(page.locator("#works .lh-work-card")).toHaveCount(4);
+  await expect(page.locator(".nav-links a")).toHaveText(["首页", "作品集", "简历", "技术贴", "照片墙"]);
+  await expect(page.locator(".photo-entry")).toHaveCount(0);
+  await page.locator('.lh-hero a[href="#works"]').click();
+  await expect(page).toHaveURL(/#works$/);
   await page.locator('.nav-links a[href="/portfolio/"]').click();
   await expect(page).toHaveURL(/\/portfolio\/$/);
   await expect(page.locator("h1")).toBeVisible();

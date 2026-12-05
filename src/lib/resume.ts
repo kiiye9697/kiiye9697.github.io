@@ -6,18 +6,18 @@ import sponzaMedia from "./sponza-media.json";
 export const profile = {
   name: "Kiiye9697",
   nameReal: "孙浩然",
-  title: "综合向技术美术 / 引擎-渲染开发",
-  subtitle: "Technical art notes, project breakdowns, and portfolio staging.",
+  title: "引擎技术美术 · 渲染 / 地形 / PCG",
+  subtitle: "Engine Rendering, Large-Scale Terrain Systems, and Procedural Content Generation.",
   summary:
-    "综合向技术美术，聚焦引擎渲染开发与程序化内容生成。",
+    "引擎向技术美术，专注实时渲染管线开发、大世界地形系统与程序化内容生成。",
   email: "1916954944@qq.com",
   phone: "18640144621",
   location: "China",
   birthday: "2006.01",
   availability: "2028 Intern Track",
   avatarInitials: "SH",
-  currentFocus: "综合向技术美术 / 引擎-渲染开发",
-  sitePosition: "Liverpool-style personal portfolio",
+  currentFocus: "引擎技术美术 / 实时渲染与 PCG",
+  sitePosition: "Technical Art & Rendering Portfolio",
   domain: "kiiye9697.github.io",
   homepage: "https://kiiye9697.github.io",
   zhihu: "https://www.zhihu.com/people/he-xian-wen-lu-xian-ying",
@@ -29,6 +29,7 @@ export const profile = {
 
 export const navSections = [
   { id: "home", label: "首页", href: "/" },
+  { id: "portfolio", label: "作品集", href: "/portfolio/" },
   { id: "resume", label: "简历", href: "/resume/" },
   { id: "articles", label: "技术贴", href: "/writing/" },
   { id: "gallery", label: "照片墙", href: "/gallery/" },
@@ -39,50 +40,125 @@ export const education: {
   badge: string;
   degree: string;
   period: string;
+  logo?: string;
 }[] = [
   {
     school: "大连理工大学（985）",
-    badge: "计算机方向",
+    badge: "2028 届本科",
     degree: "本科 · 计算机科学与技术",
-    period: "2024 - 2028",
+    period: "2024.06 - 2028.07",
+    logo: "/images/logos/dlut-crest.svg",
   },
 ];
 
 export const resumeSummary = [
-  "综合向技术美术，聚焦引擎渲染开发与程序化内容生成。",
-  "大连理工大学计算机科学与技术本科在读，2028 届。",
+  "引擎向技术美术，专注实时渲染管线、大世界地形系统与程序化资产管线。",
+  "大连理工大学计算机科学与技术 2028 届本科在读，现于网易雷火 CoreTechTeam3 实习。",
 ];
 
 export const experiences = [
   {
-    company: "腾讯科技",
-    department: "光子工作室",
-    role: "技术美术实习生",
-    period: "2026.05 - 2026.08",
-    icon: null,
-    iconWidth: 0,
-    iconHeight: 0,
-    iconDisplayHeight: 0,
+    company: "网易雷火工作室",
+    department: "CoreTechTeam3",
+    role: "引擎技术美术",
+    period: "2026.08 - 至今",
+    icon: "/images/logos/netease-leihuo.svg",
+    brand: "NETEASE · 雷火",
     highlights: [
-      "S工作室：支持和平精英以及3A预研项目。",
-      "支持类三角洲的端手一体地形方案，解决 weightmap-splatmap-idmap 工作流中的算法损失问题。",
-      "整理项目中材质分类评估性能开销，根据预算优化材质。",
+      "地形 RCSM：负责地形 RCSM 方案的工程迭代与运行时开销优化。",
+      "性能与分级：定位渲染性能瓶颈，完成视差材质选型与多档位画质分级优化，开发各档位分支实时预览功能。",
+      "渲染特性：基于 UE5 RDG 开发自定义渲染 Feature，落地 VSM 虚拟阴影贴图并优化 UDS 动态天气系统。",
+      "工程工具：开发面向 Codex 的 DS-Harness Review 自动化审查流程工具。",
+    ],
+  },
+  {
+    company: "腾讯 · 光子工作室",
+    department: "TA 四组",
+    role: "技术美术",
+    period: "2026.05 - 2026.08",
+    icon: "/images/logos/tencent-lightspeed.svg",
+    secondaryIcon: "/images/logos/tencent.png",
+    brand: "LIGHTSPEED STUDIOS",
+    project: "《和平精英》 / 代号期 FPS 项目（UE5）",
+    highlights: [
+      "PCG 预研：拆解《三角洲行动》与内部大世界地形架构，完成程序化地形生成效果预研与验证。",
+      "地形材质：梳理项目地形材质管线，开发 ID Map 地形混合方案，接入 Houdini 湿润度程序化控制。",
+      "地形渲染：修正 CDLOD 网格层级过渡算法，基于 RVT 开发类 AVT 自适应虚拟纹理特性。",
+      "贴图管线：迭代写实地形孔隙度（Porosity）贴图的制作规范与资产烘焙流程。",
+      "数据迁移：维护 Splat Map 转 ID Map 转换工具链，抑制通道转换过程中的地表细节损失。",
+    ],
+  },
+];
+
+export const lab = {
+  name: "大连理工大学 HPC 实验室",
+  logo: "/images/logos/dlut-crest.svg",
+  direction: "神经渲染（3DGS）与高性能流体物理仿真",
+  items: [
+    "在投工作：稀疏视角输入下 3DGS 重建的跨视角几何关联性优化。",
+    "未发布工作：多极展开框架下的不可压缩流体仿真加速。",
+  ],
+};
+
+export const campusProjects = [
+  {
+    year: "2025",
+    title: "TowerDefense · Unity 肉鸽塔防",
+    role: "技术美术",
+    logo: null,
+    items: [
+      "渲染与特效：基于 Unity URP 实现北欧卡通 NPR 材质、溶解出场、VFX 闪电环绕攻击及卡牌磨砂玻璃 Shader；使用 Animation Rigging 与 Humanoid 完成角色及武器动画绑定。",
+      "资产管线：基于 ComfyUI 与 Hunyuan3D 搭建原型资产生产工作流，制定地块、角色与武器卡牌的项目接入规范。",
+    ],
+  },
+  {
+    year: "2026",
+    title: "聚光灯 Gamejam · 代号「香巴拉」",
+    role: "技术美术",
+    logo: "/images/logos/taptap-spotlight.svg",
+    items: [
+      "渲染与地编工具：基于 URP RenderFeature 实现流动描边；开发全场景覆雪、角色可交互压雪材质系统，编写地编批量导入、贴图通道打包与材质自动引用工具。",
+    ],
+  },
+  {
+    year: "2026",
+    title: "计算机设计大赛",
+    role: "渲染开发",
+    logo: null,
+    items: [
+      "渲染特性：基于 URP RenderFeature 开发屏幕空间 GTAO；设计 Ramp 驱动的水墨扰动 NPR Shader，并基于云贴图 SDF 实现轻量化贴片云。",
     ],
   },
 ];
 
 export const resumeSkills = [
   {
-    category: "语言",
-    items: ["C# / C++", "Python", "GLSL / HLSL"],
+    category: "核心方向",
+    items: ["实时渲染管线", "大世界地形系统", "PCG 与 DCC 工具链"],
   },
   {
-    category: "使用引擎",
-    items: ["Unity", "Unreal", "Mitsuba"],
+    category: "Unreal Engine",
+    items: ["UE5（RDG / RVT / VSM）", "UE5 在研 / UE4 已上线", "引擎版本升级经验"],
   },
   {
-    category: "DCC",
-    items: ["Houdini"],
+    category: "Unity",
+    items: ["URP 管线扩展", "RenderFeature", "NPR Shader", "VFX"],
+  },
+  {
+    category: "DCC 与程序化",
+    items: ["Houdini（程序化 / 流体）", "Substance Designer"],
+  },
+  {
+    category: "编程与图形学",
+    items: ["C++（专业课 90+）", "C#", "HLSL", "实时 / 离线渲染", "多体涡流方法"],
+  },
+  {
+    category: "工具与资产流程",
+    items: ["资产 / 材质 / 项目规范", "角色 AIGC 工作流", "ComfyUI · Meshy · Tripo"],
+  },
+  {
+    category: "外语水平",
+    items: ["CET-4 608", "CET-6 500+"],
   },
 ];
 
@@ -90,17 +166,17 @@ export const skills = resumeSkills;
 
 export const writingLinks = [
   {
-    title: "个人博客",
+    title: "站内技术贴",
     href: "/writing/",
-    meta: "Blog",
-    excerpt: "GAMES101 / GAMES202 / GAMES104 课程笔记与图形学技术整理。",
+    meta: "Tech Notes",
+    excerpt: "URP 渲染特性实现、神经纹理压缩、SHM 距离场与 GAMES101 / 202 / 104 推导归档。",
     external: false,
   },
   {
-    title: "知乎技术贴",
+    title: "知乎专栏",
     href: profile.zhihu,
     meta: "Zhihu",
-    excerpt: "对外公开的技术整理入口。",
+    excerpt: "同步发布的图形学与技术美术实现笔记。",
     external: true,
   },
 ];
@@ -126,17 +202,17 @@ export const portfolioSceneSets = [
 export const portfolioHighlights = [
   {
     title: "作品集 PDF",
-    description: "投递与交流用的完整版本。",
+    description: "用于简历投递与技术交流的离线排版版本。",
     href: profile.portfolioPdf,
   },
   {
-    title: "项目",
-    description: "按游戏、作品集、研究分类的项目库。",
+    title: "项目索引",
+    description: "按游戏、渲染作品与预研工具分类的完整目录。",
     href: "/projects/",
   },
   {
-    title: "技术笔记",
-    description: "课程笔记与图形学研究。",
+    title: "技术贴",
+    description: "渲染特性源码拆解与图形学推导记录。",
     href: "/writing/",
   },
 ];
@@ -146,19 +222,19 @@ export const projectCategories = [
     id: "game",
     kicker: "Game",
     label: "游戏项目",
-    description: "参与或主导的游戏项目。",
+    description: "参与研发的游戏项目与实机表现制作。",
   },
   {
     id: "portfolio",
     kicker: "Portfolio",
-    label: "作品集用",
-    description: "用于作品集展示的工程项目。",
+    label: "渲染与管线工程",
+    description: "实时渲染管线扩展、神经渲染接入与场景重建代表作。",
   },
   {
     id: "research",
-    kicker: "Research",
-    label: "论文以及探索/研究项目",
-    description: "论文、技术研究和探索性项目。",
+    kicker: "Research & Tooling",
+    label: "算法预研与工具链",
+    description: "图形学算法复现、离线几何工具与技术归档。",
   },
 ];
 
@@ -168,44 +244,54 @@ export const activeProjects = [
     category: "portfolio",
     eyebrow: "3D Gaussian Splatting",
     status: "Completed",
-    title: "安菲尔德 · 3DGS 球场漫游",
+    title: "安菲尔德 · 3DGS 球场实时漫游",
     showcaseHref: "/anfield/",
-    showcaseLabel: "进入球场",
-    summary: "从完整球场模型采集多视角图像，训练可自由观察的高斯场景。沿看台和草坪探索安菲尔德，也可以回到训练时的相机位置。",
+    showcaseLabel: "进入实时漫游",
+    summary:
+      "基于 224 组多视角图像训练安菲尔德球场 3DGS 场景，封装 WebGL 实时漫游器，支持看台与草坪自由浏览及训练机位回切校验。",
     cover: anfieldMedia["cover.webp"].url,
-    coverAlt: "安菲尔德球场的 3DGS 训练结果，展示红色看台、顶棚与草坪",
-    coverCaption: "3DGS 实际画面；基于 2017 年球场模型，固定日光照明。",
+    coverAlt: "安菲尔德球场的 3DGS 实时渲染画面，展示红色看台、顶棚与草坪",
+    coverCaption: "WebGL 实时渲染画面 · 基于 2017 版球场几何与固定日光烘焙训练。",
     tags: ["3DGS", "gsplat", "Blender", "WebGL"],
     highlights: [
-      "保留完整球场几何和原有贴图，修正透明度，并调整金属、混凝土与顶棚的材质表现。",
-      "使用 224 个训练视角，另留 16 个独立视角检查还原效果。",
-      "浏览器支持旋转、平移、缩放、机位切换及采集原图查看；开场由真实高斯点聚成球场。",
+      "资产预处理：清理源球场模型半透明排序与几何瑕疵，重调看台混凝土、钢桁架与顶棚材质响应。",
+      "重建与验证：采集 224 组环绕与近景训练机位，预留 16 组独立测试机位定量检查高频结构还原度。",
+      "WebGL 漫游端：支持轨道旋转、平移缩放、机位快速跳转与采集原图同视角比对，实装高斯点云聚合成景过渡。",
     ],
     links: [
       { label: "进入交互展示", href: "/anfield/" },
       { label: "观看漫游视频", href: anfieldMedia["tour.mp4"].url },
-      { label: "原始球场模型 · Igniz", href: "https://3dwarehouse.sketchup.com/model/9b7885dd-fa2f-466e-a59c-f65bab95acb0/Anfield-Stadium-New-Main-Stand" },
+      {
+        label: "原始球场模型 · Igniz",
+        href: "https://3dwarehouse.sketchup.com/model/9b7885dd-fa2f-466e-a59c-f65bab95acb0/Anfield-Stadium-New-Main-Stand",
+      },
     ],
   },
   {
     slug: "ntc-texture-compression",
     category: "portfolio",
-    eyebrow: "Material Textures",
+    eyebrow: "Neural Texture Compression",
     status: "Ongoing",
-    title: "NTC 材质纹理压缩与 Unity 接入",
+    title: "NTC 材质纹理压缩与 Unity URP 接入",
     showcaseHref: "/ntc/",
-    showcaseLabel: "查看 A/B",
-    summary: "在 Unity URP 中接入神经纹理压缩。拖动分割线查看原材质与 NTC 的同机位效果，逐组检查颜色、法线和表面参数的还原。",
+    showcaseLabel: "查看 A/B 对照",
+    summary:
+      "在 Unity URP 中集成神经纹理压缩（NTC）管线，将整组 PBR 贴图联合编码并在 Shader 采样阶段实时解码，提供同机位 A/B 画质与性能对照。",
     cover: ntcMedia["media/ntc-direct.webp"].url,
-    coverAlt: "Sponza 场景中的 NTC 材质实际画面",
-    coverCaption: "Unity URP 中的 NTC 材质；同机位原材质对照见 A/B 展示。",
+    coverAlt: "Sponza 场景中的 Unity URP NTC 材质实时解码画面",
+    coverCaption: "Unity URP 实时解码画面（Sponza）· 同机位原材质分割比对见 A/B 视口。",
     tags: ["Unity URP", "Neural Texture Compression", "HLSL", "PBR"],
     highlights: [
-      "在材质纹理访问处接入解码，一次返回整组 PBR 通道，并保留各贴图的采样设置。",
-      "完成材质烘焙、GUID 资产绑定、GPU 数据加载，以及原图卸载和恢复。",
-      "提供同机位 A/B、通道差值与配对曲线；技术报告记录训练配置、调用关系和实测开销。",
+      "Shader 实时解码：接管材质纹理访问入口，单次推理输出完整 PBR 通道组，保留各通道独立采样与滤波参数。",
+      "编辑器工具链：打通离线材质烘焙、GUID 资源绑定、GPU 权重缓冲加载及原贴图卸载与一键回退。",
+      "精度与开销评估：搭建同机位 A/B 对比视口、逐通道误差图与训练曲线，完整记录显存压缩率与 GPU 帧耗。",
     ],
-    techPosts: [{ title: "NTC 材质纹理压缩：原理与 Unity 实现", href: "/writing/31-ntc-unity-material-texture-compression/" }],
+    techPosts: [
+      {
+        title: "NTC 材质纹理压缩：原理与 Unity 实现",
+        href: "/writing/31-ntc-unity-material-texture-compression/",
+      },
+    ],
     links: [
       { label: "查看 A/B 展示", href: "/ntc/" },
       { label: "阅读技术报告", href: "/writing/31-ntc-unity-material-texture-compression/" },
@@ -217,17 +303,18 @@ export const activeProjects = [
     category: "research",
     eyebrow: "Neural Rendering",
     status: "Ongoing",
-    title: "RenderFormer：三角网格神经渲染",
-    summary: "官方模型推理、Cycles参考渲染与Cornell场景族训练，观察注意力网络如何恢复颜色、轮廓和阴影。",
+    title: "RenderFormer：三角网格神经渲染评估",
+    summary:
+      "复现并评估基于 Transformer 的三角网格直接神经渲染架构，以 Cycles 路径追踪为基准量化全局光照、软阴影与复杂几何的重建边界。",
     cover: "https://www.kiiye9697.cn/renderformer-study/assets/course-control/cornell-reference.png",
     tags: ["Transformer", "Neural Rendering", "PyTorch", "Blender"],
     highlights: [
-      "官方Cornell示例：预训练模型PSNR 38.30 dB、SSIM 0.9771。",
-      "192组Cornell配置；从头训练10000步，128张验证图PSNR 21.46 dB，训练暂因硬件故障暂停。",
-      "原生Sponza保留完整几何与材质，用于分析复杂输入的表示限制。",
+      "基准推理校验：官方预训练权重于 Cornell 标准场景达 PSNR 38.30 dB、SSIM 0.9771。",
+      "自建数据集训练：构建 192 组参数化 Cornell 场景从零训练 10,000 步，128 张验证集 PSNR 21.46 dB（因算力硬件故障暂缓）。",
+      "复杂网格压力测试：输入完整 Sponza 几何与材质，定位序列长度与高频表面细节在注意力表示下的瓶颈。",
     ],
     links: [
-      { label: "学习入口", href: "https://www.kiiye9697.cn/renderformer-study/" },
+      { label: "实验记录页", href: "https://www.kiiye9697.cn/renderformer-study/" },
       { label: "技术文章", href: "/writing/30-renderformer-study/" },
       { label: "GitHub 仓库", href: "https://github.com/kiiye9697/renderformer-study" },
     ],
@@ -238,26 +325,26 @@ export const activeProjects = [
   {
     slug: "classic-sponza-urp",
     category: "portfolio",
-    eyebrow: "Rendering",
+    eyebrow: "Real-Time Rendering",
     status: "Completed",
-    title: "Classic Sponza URP 渲染管线扩展",
-    summary: "Classic Sponza 的 URP 渲染实验，包含 GTAO、SSR、TAA、体积光、Bloom 与高度雾。提供 Windows 演示和同机位反射对照。",
+    title: "Classic Sponza · Unity URP 渲染管线扩展",
+    summary:
+      "基于 Unity URP 定制的渲染特性扩展工程，完整实现 GTAO、SSR、TAA、各向异性体积光、金字塔 Bloom 与大气高度雾，附带 Windows 实机演示包。",
     cover: sponzaMedia["ClassicSponza_Portfolio.webp"].url,
-    coverAlt: "独立 Windows Player 实拍的 Sponza 拱廊、彩色灯光与地面反射",
-    coverCaption: "默认机位实拍；项目工程、Windows 演示和此图使用相同配置。",
+    coverAlt: "Windows Standalone 实机运行的 Sponza 拱廊光照、体积光与地面 SSR 反射",
+    coverCaption: "Windows Standalone 默认机位实机画面 · 工程与可执行演示包配置一致。",
     tags: ["Unity URP", "C#", "HLSL", "Compute Shader"],
     highlights: [
-      "GTAO：Compute Shader 计算环境光遮蔽，GBuffer 后延迟光前运行，支持多反弹 SSDO 合成与调试视图。",
-      "SSR：固定步长光线步进与二分细化，按实际渲染路径读取法线，支持降采样、命中遮罩和反射结果调试。",
-      "TAA：Halton 序列抖动、AABB 历史帧约束与速度拒绝；相机切换时重置历史帧。",
-      "体积光：Ray Marching + Henyey-Greenstein 相位函数各向异性散射 + 高度雾遮罩 + 降采样双边模糊。",
-      "Bloom：多级金字塔泛光，Prefilter → Downsample → Upsample → Composite 四阶段管线。",
-      "高度雾：后处理高度雾 + 方向光散射 + 天空盒地平线过渡 + 近距离淡出。",
+      "GTAO：Compute Shader 在 GBuffer 后、延迟光照前计算环境光遮蔽，支持多反弹近似、SSDO 合成与通道调试视图。",
+      "SSR：屏幕空间固定步长步进结合二分细化求交，自适应渲染路径法线读取，支持降采样追踪与命中遮罩调试。",
+      "TAA：Halton 亚像素抖动、AABB 历史帧色彩钳制与速度矢量拒绝，切镜时自动重置历史缓冲。",
+      "体积光：Ray Marching 结合 Henyey-Greenstein 各向异性散射、高度雾遮罩与降采样双边滤波降噪。",
+      "Bloom & 高度雾：四阶段多级金字塔泛光（Prefilter → Downsample → Upsample → Composite）与带方向光散射的后处理高度雾。",
     ],
     links: [
       { label: "GTAO 技术贴", href: "/writing/24-gtao-implementation/" },
       { label: "下载 Windows 演示", href: sponzaMedia["ClassicSponzaShowcase-win64.zip"].url },
-      { label: "SSR 关闭对照图", href: sponzaMedia["ClassicSponza_SSR_Off.webp"].url },
+      { label: "SSR 开关对照图", href: sponzaMedia["ClassicSponza_SSR_Off.webp"].url },
       { label: "GitHub 工程（私有）", href: "https://github.com/kiiye9697/Classic-Sponza-URP-Portfolio" },
       { label: "返回项目列表", href: "/projects/#portfolio" },
     ],
@@ -273,41 +360,42 @@ export const activeProjects = [
   {
     slug: "sdf-baker",
     category: "research",
-    eyebrow: "Research",
+    eyebrow: "Geometry & Vulkan Tooling",
     status: "Completed",
-    title: "基于SHM方法的SDF烘焙工具",
+    title: "基于 SHM 方法的网格 SDF 烘焙工具",
     showcaseHref: "/writing/23-signed-heat-method/",
-    showcaseLabel: "阅读实现",
-    summary: "基于 Signed Heat Method，将网格或带法线点云烘焙成距离体积。支持切片与零等值面预览，可导出 RAW、DDS 和 KTX。",
+    showcaseLabel: "阅读技术实现",
+    summary:
+      "基于 Signed Heat Method（SHM）开发的 C++ / Vulkan 离线距离场烘焙工具，支持任意网格与有向点云输入、截面与零等值面预览，导出 RAW / DDS / KTX 体积纹理。",
     cover: sdfMedia["sdf-project-hero.webp"].url,
-    coverAlt: "球体源网格与工具烘焙的 SHM 距离切片",
-    coverCaption: "本工具的球体样例：左为输入网格，右为 32³ SHM 体积的 z=0 切片；黑线表示零等值线。",
+    coverAlt: "球体输入网格与工具烘焙输出的 SHM 有向距离场截面",
+    coverCaption: "球体测试样例：左侧为源网格，右侧为 32³ SHM 体积 z=0 截面与零等值线。",
     tags: ["SDF", "SHM", "C++", "Vulkan", "Eigen"],
     highlights: [
-      "二维提供暴力 EDT、Meijster EDT、8SSEDT 和 SHM；三维包装 signed-heat-3d，并提供三角距离参考后端。",
-      "Yukawa 卷积支持 Vulkan compute 和 CPU 回退；后台烘焙期间可以查看阶段进度和取消任务。",
-      "默认使用无约束 Poisson 积分；文章说明它与 ZeroSet 硬约束的区别，以及分辨率、编码和预览的选择。",
+      "多维距离场后端：2D 实现暴力 EDT、Meijster EDT、8SSEDT 与 SHM；3D 封装 signed-heat-3d 并内置精确三角距离基准。",
+      "Vulkan Compute 加速：Yukawa 卷积核支持 Vulkan GPU 并行计算与 CPU 自动回退，异步烘焙支持阶段进度监控与中断。",
+      "求解与导出管线：默认采用无约束 Poisson 积分求解，对比分析 ZeroSet 硬约束差异，支持多精度编码与三维纹理直出。",
     ],
     techPosts: [{ title: "基于SHM方法的SDF烘焙工具", href: "/writing/23-signed-heat-method/" }],
     links: [
       { label: "下载 Windows 工具", href: sdfMedia["SDFGenerator-1.0.3-win64.zip"].url },
       { label: "GitHub 仓库", href: "https://github.com/kiiye9697/SDF-Generator" },
-      { label: "技术贴", href: "/writing/23-signed-heat-method/" },
+      { label: "技术实现详解", href: "/writing/23-signed-heat-method/" },
       { label: "返回项目列表", href: "/projects/#research" },
     ],
   },
   {
     slug: "graphics-notes-hub",
     category: "research",
-    eyebrow: "Research",
+    eyebrow: "Technical Notes",
     status: "Ongoing",
-    title: "Graphics Notes Hub",
-    summary: "GAMES 系列课程笔记与图形学研究输出。",
+    title: "Graphics Notes Hub · 图形学与渲染笔记库",
+    summary: "实时渲染特性实现拆解、图形学论文阅读与 GAMES101 / 202 / 104 核心推导笔记归档。",
     cover: "/images/portfolio/portfolio-graphics.svg",
-    tags: ["Rendering", "Notes", "Research"],
+    tags: ["Rendering", "Notes", "Mathematics"],
     highlights: [
-      "GAMES101 / GAMES202 / GAMES104 课程笔记。",
-      "支持站内浏览、LaTeX 公式与代码块。",
+      "涵盖 GAMES101 / GAMES202 / GAMES104 课程体系笔记与实时渲染专题。",
+      "支持站内检索、LaTeX 公式排版与 HLSL / C++ 核心代码对照。",
     ],
     links: [
       { label: "阅读技术贴", href: "/writing/" },
@@ -317,15 +405,15 @@ export const activeProjects = [
   {
     slug: "deepshield",
     category: "research",
-    eyebrow: "AI",
+    eyebrow: "Computer Vision",
     status: "Completed",
     title: "DeepShield — 深度伪造检测平台",
-    summary: "基于深度学习的图像/视频伪造检测可视化平台。",
+    summary: "面向图像与视频流的深度伪造检测推理与置信度可视化系统。",
     cover: "/images/portfolio/portfolio-vision.svg",
     tags: ["AI", "Detection", "Deep Learning", "HuggingFace"],
     highlights: [
-      "基于深度学习的伪造检测模型。",
-      "HuggingFace Spaces 在线演示平台。",
+      "封装图像/视频伪造检测深度学习推理管线。",
+      "基于 HuggingFace Spaces 部署在线交互测试端。",
     ],
     links: [
       { label: "在线演示", href: "https://huggingface.co/spaces/kiiye/deepshield" },
@@ -335,15 +423,15 @@ export const activeProjects = [
   {
     slug: "huaqi",
     category: "research",
-    eyebrow: "Visualization",
+    eyebrow: "Data Visualization",
     status: "Completed",
     title: "HuaQi — 波动率可视化与风险预测系统",
-    summary: "金融波动率可视化与风险预测的交互式平台。",
+    summary: "金融时序波动率建模与多维风险指标交互式可视化面板。",
     cover: "/images/portfolio/portfolio-vision.svg",
     tags: ["Visualization", "Finance", "HuggingFace"],
     highlights: [
-      "波动率可视化与风险预测。",
-      "HuggingFace Spaces 在线演示平台。",
+      "实现波动率曲面展示与风险指标预测图表联动。",
+      "部署于 HuggingFace Spaces 在线环境。",
     ],
     links: [
       { label: "在线演示", href: "https://huggingface.co/spaces/kiiye/HuaQi" },
@@ -353,15 +441,15 @@ export const activeProjects = [
   {
     slug: "liner-backwards",
     category: "research",
-    eyebrow: "Visualization",
+    eyebrow: "Interactive Tool",
     status: "Completed",
-    title: "LinerBackwards — 线性模型反向传播可视化",
-    summary: "线性模型反向传播过程的交互式可视化工具。",
+    title: "LinerBackwards — 反向传播计算图可视化",
+    summary: "线性模型前向传播与反向梯度更新过程的逐层数值可视化工具。",
     cover: "/images/portfolio/portfolio-vision.svg",
     tags: ["Visualization", "Education", "HuggingFace"],
     highlights: [
-      "线性模型反向传播过程可视化。",
-      "HuggingFace Spaces 在线演示平台。",
+      "动态展示参数梯度流向与单步权重更新过程。",
+      "部署于 HuggingFace Spaces，支持超参数实时调节。",
     ],
     links: [
       { label: "在线演示", href: "https://huggingface.co/spaces/kiiye/LinerBackwards" },

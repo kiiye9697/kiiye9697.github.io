@@ -1,24 +1,16 @@
 ---
 import { profile } from "../lib/resume";
-const { gallery = false } = Astro.props;
 ---
 
 <footer class="site-footer">
-  <span>
-    {profile.name} · {new Date().getFullYear()}
+  <span class="footer-identity">
+    <img src="/images/logos/liverbird-icon.png" alt="" width="16" height="16" class="footer-liverbird" loading="lazy" />
+    <span>{profile.name} · {new Date().getFullYear()}</span>
   </span>
-  {gallery ? (
-    <span>TECHNICAL ART / AN OPEN-ENDED PRACTICE</span>
-  ) : (
-    <span class="photo-credit">
-      Anfield ·{" "}
-      <a href="https://commons.wikimedia.org/wiki/File:Anfield_stadium_(Liverpool)_panorama_view_from_main_stand.jpg">
-        Yurificacion
-      </a>{" "}
-      ·{" "}
-      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>{" "}
-      · 裁切显示
-    </span>
-  )}
-<span class="echo-footer-links"><a href="/resume/">关于与简历</a><a href="/editor/">本机编辑器</a></span>
+  <span class="footer-motto">TECHNICAL ART &amp; RENDERING · YNWA</span>
+  <span class="echo-footer-links">
+    <a href="/portfolio/">作品集</a>
+    <a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+    <a href="/editor/">本机编辑器</a>
+  </span>
 </footer>

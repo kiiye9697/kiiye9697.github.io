@@ -24,13 +24,13 @@ const courseGroups = notesWithCover.reduce<Record<string, typeof notesWithCover>
 }, {});
 ---
 
-<BaseLayout title={`技术贴 | ${profile.name}`} description="个人博客 — 课程笔记与图形学技术整理。">
-  <div class="page-shell">
-    <SectionHeader
-      eyebrow="Writing"
-      title="技术贴"
-      description=""
-    />
+<BaseLayout gallery title={`技术贴 | ${profile.name}`} description="个人博客 — 课程笔记与图形学技术整理。">
+  <div class="page-shell writing-editorial-shell">
+    <header class="writing-masthead">
+      <span class="gallery-micro">04 / TECHNICAL WRITING &amp; NOTES</span>
+      <h1>Writing<span>.</span></h1>
+      <p>Unity URP 渲染实现、神经渲染实验记录与 GAMES 系列图形学笔记。</p>
+    </header>
 
     <div class="writing-filters">
       <input type="search" aria-label="搜索笔记" placeholder="搜索笔记" data-note-search />

@@ -42,7 +42,7 @@ export const galleryEntries: GalleryEntry[] = [
   ...activeProjects
     .filter((project) => !featuredSlugs.has(project.slug))
     .map((project) => ({ mode: "study" as const, slug: project.slug })),
-  { mode: "upcoming", label: "下一件作品", note: "创作中" },
+  { mode: "upcoming", label: "UE5 渲染与大世界地形工具链", note: "工程整理中" },
 ];
 export const galleryProjects = galleryEntries.flatMap((entry) => {
   if (entry.mode === "upcoming") return [];

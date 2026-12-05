@@ -17,7 +17,7 @@ test("visit time sets bounded glass material without changing during the visit",
     ["18", "evening"],
   ]) {
     await page.clock.setFixedTime(new Date(`2026-09-16T${hour}:00:00+08:00`));
-    await page.goto("http://127.0.0.1:4321/");
+    await page.goto("http://127.0.0.1:4322/");
     await expect(page.locator("html")).toHaveAttribute(
       "data-atmosphere",
       phase,

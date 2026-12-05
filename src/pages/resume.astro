@@ -1,91 +1,776 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import SectionHeader from "../components/SectionHeader.astro";
 import {
+  campusProjects,
   education,
   experiences,
+  lab,
   profile,
   resumeSkills,
-  resumeSummary,
 } from "../lib/resume";
+
+function splitLead(text: string) {
+  const idx = text.indexOf("：");
+  if (idx === -1) return null;
+  return {
+    lead: text.slice(0, idx + 1),
+    body: text.slice(idx + 1),
+  };
+}
 ---
 
-<BaseLayout title={`简历 | ${profile.name}`} description="孙浩然 2028 届技术美术实习简历">
-  <div class="page-shell narrow">
-    <SectionHeader
-      eyebrow="Resume"
-      title={`${profile.nameReal} · ${profile.title}`}
-      description="计算机科学与技术本科在读，关注 PCG、实时渲染与技术美术工作流。"
-    />
+<BaseLayout
+  gallery
+  title={`简历 | ${profile.nameReal} (${profile.name})`}
+  description="孙浩然 2028 届引擎技术美术与实时渲染开发简历"
+>
+  <div class="lfc-resume">
+    <!-- CV HEADER -->
+    <header class="lr-head">
+      <img
+        class="lr-watermark"
+        src="/images/logos/liverbird-crest.png"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+      />
 
-    <section class="resume-hero panel reveal">
-      <div>
-        <span class="card-label">2028 Intern</span>
-        <h1>{profile.nameReal}</h1>
-        <p>{profile.birthday} · {profile.location}</p>
-        <p>{profile.email} · {profile.phone}</p>
+      <div class="lr-head-main">
+        <p class="lr-eyebrow">CURRICULUM VITAE · 2028 ENGINE TECHNICAL ARTIST</p>
+        <div class="lr-name-row">
+          <h1>{profile.nameReal}</h1>
+          <span class="lr-handle">Sun Haoran · @{profile.name}</span>
+        </div>
+        <p class="lr-role">引擎技术美术 · 实时渲染管线 / 大世界地形系统 / PCG 与工具链</p>
+
+        <ul class="lr-contact-bar" aria-label="联系方式">
+          <li>
+            <span class="lr-contact-key">TEL</span>
+            <span>{profile.phone}</span>
+          </li>
+          <li>
+            <span class="lr-contact-key">MAIL</span>
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          </li>
+          <li>
+            <span class="lr-contact-key">GITHUB</span>
+            <a href={profile.github} target="_blank" rel="noreferrer">@kiiye9697 ↗</a>
+          </li>
+          <li>
+            <span class="lr-contact-key">ZHIHU</span>
+            <a href={profile.zhihu} target="_blank" rel="noreferrer">技术专栏 ↗</a>
+          </li>
+        </ul>
       </div>
-      <div class="hero-actions compact">
-        <a class="button gold" href={profile.resumePdf} download="Sun-Haoran-Resume.pdf">下载 PDF 简历</a>
-        <a class="button ghost" href={`mailto:${profile.email}`}>邮件联系</a>
+
+      <div class="lr-head-actions">
+        <a class="lr-btn lr-btn-primary" href={profile.resumePdf} download="Sun-Haoran-Resume.pdf">
+          下载 PDF 简历 <span aria-hidden="true">↓</span>
+        </a>
+        <a
+          class="lr-btn lr-btn-secondary"
+          href={profile.portfolioPdf}
+          download="Sun-Haoran-Portfolio.pdf"
+        >
+          下载作品集 PDF <span aria-hidden="true">↓</span>
+        </a>
+        <a class="lr-btn lr-btn-ghost" href="/portfolio/">
+          在线作品集 Showcase <span aria-hidden="true">↗</span>
+        </a>
       </div>
-    </section>
+    </header>
 
-    <section class="panel detail-panel reveal">
-      <h2>个人简介</h2>
-      {resumeSummary.map((item) => <p>{item}</p>)}
-    </section>
+    <!-- 01 / EDUCATION -->
+    <section class="lr-section" aria-labelledby="lr-sec-edu">
+      <div class="lr-section-head">
+        <span class="lr-sec-idx">01</span>
+        <h2 id="lr-sec-edu">教育背景 <span>EDUCATION</span></h2>
+      </div>
 
-    <section class="detail-grid">
-      <article class="panel reveal">
-        <span class="card-label">Education</span>
+      <div class="lr-entries">
         {education.map((item) => (
-          <div class="timeline-item">
-            <h3>{item.school}</h3>
-            <p>{item.degree}</p>
-            <p class="muted">{item.badge} · {item.period}</p>
+          <article class="lr-entry">
+            <div class="lr-entry-when">
+              <time>{item.period}</time>
+              <span>{item.badge}</span>
+            </div>
+            <div class="lr-entry-body">
+              <div class="lr-org-row">
+                {item.logo && (
+                  <div class="lr-logo-box">
+                    <img class="lr-emblem" src={item.logo} alt={`${item.school} 校徽`} />
+                  </div>
+                )}
+                <div class="lr-org-heading">
+                  <h3>{item.school}</h3>
+                  <span class="lr-org-sub">{item.degree}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 02 / INTERNSHIP -->
+    <section class="lr-section" aria-labelledby="lr-sec-intern">
+      <div class="lr-section-head">
+        <span class="lr-sec-idx">02</span>
+        <h2 id="lr-sec-intern">实习经历 <span>INTERNSHIP EXPERIENCE</span></h2>
+      </div>
+
+      <div class="lr-entries">
+        {experiences.map((exp) => (
+          <article class="lr-entry">
+            <div class="lr-entry-when">
+              <time>{exp.period}</time>
+              <span>{exp.role}</span>
+            </div>
+
+            <div class="lr-entry-body">
+              <div class="lr-org-row">
+                {exp.icon && (
+                  <div class="lr-logo-box">
+                    <img class="lr-emblem" src={exp.icon} alt={`${exp.company} 徽标`} />
+                    {"secondaryIcon" in exp && exp.secondaryIcon && (
+                      <img class="lr-emblem-sub" src={exp.secondaryIcon} alt="腾讯科技 Logo" />
+                    )}
+                  </div>
+                )}
+                <div class="lr-org-heading">
+                  <h3>{exp.company}</h3>
+                  <span class="lr-org-sub">{exp.department}</span>
+                </div>
+              </div>
+
+              {"project" in exp && exp.project && (
+                <p class="lr-project-line">
+                  <strong>参与项目：</strong>{exp.project}
+                </p>
+              )}
+
+              <ul class="lr-bullets">
+                {exp.highlights.map((item) => {
+                  const parts = splitLead(item);
+                  return parts ? (
+                    <li><strong>{parts.lead}</strong>{parts.body}</li>
+                  ) : (
+                    <li>{item}</li>
+                  );
+                })}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 03 / LABORATORY -->
+    <section class="lr-section" aria-labelledby="lr-sec-lab">
+      <div class="lr-section-head">
+        <span class="lr-sec-idx">03</span>
+        <h2 id="lr-sec-lab">实验室经历 <span>RESEARCH LABORATORY</span></h2>
+      </div>
+
+      <div class="lr-entries">
+        <article class="lr-entry">
+          <div class="lr-entry-when">
+            <span class="lr-when-strong">在研课题</span>
+            <span>神经渲染 / 流体仿真</span>
+          </div>
+
+          <div class="lr-entry-body">
+            <div class="lr-org-row">
+              {lab.logo && (
+                <div class="lr-logo-box">
+                  <img class="lr-emblem" src={lab.logo} alt={`${lab.name} 徽标`} />
+                </div>
+              )}
+              <div class="lr-org-heading">
+                <h3>{lab.name}</h3>
+              </div>
+            </div>
+
+            <p class="lr-project-line">
+              <strong>研究方向：</strong>{lab.direction}
+            </p>
+
+            <ul class="lr-bullets">
+              {lab.items.map((item) => {
+                const parts = splitLead(item);
+                return parts ? (
+                  <li><strong>{parts.lead}</strong>{parts.body}</li>
+                ) : (
+                  <li>{item}</li>
+                );
+              })}
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04 / SKILLS -->
+    <section class="lr-section" aria-labelledby="lr-sec-skills">
+      <div class="lr-section-head">
+        <span class="lr-sec-idx">04</span>
+        <h2 id="lr-sec-skills">职业技能 <span>TECHNICAL SKILLS</span></h2>
+      </div>
+
+      <div class="lr-skills-matrix">
+        {resumeSkills.map((group) => (
+          <div class="lr-skill-card">
+            <h3>{group.category}</h3>
+            <ul>
+              {group.items.map((skill) => <li>{skill}</li>)}
+            </ul>
           </div>
         ))}
-      </article>
+      </div>
+    </section>
 
-      <article class="panel reveal delay-1">
-        <span class="card-label">Profile Links</span>
-        <div class="timeline-item">
-          <h3>个人主页</h3>
-          <p><a href={profile.homepage} target="_blank" rel="noreferrer">{profile.homepage}</a></p>
+    <!-- 05 / CAMPUS PROJECTS -->
+    <section class="lr-section" aria-labelledby="lr-sec-campus">
+      <div class="lr-section-head lr-section-head-split">
+        <div class="lr-section-head-left">
+          <span class="lr-sec-idx">05</span>
+          <h2 id="lr-sec-campus">校园与赛事项目 <span>CAMPUS &amp; GAMEJAM PROJECTS</span></h2>
         </div>
-        <div class="timeline-item">
-          <h3>公开输出</h3>
-          <p><a href={profile.zhihu} target="_blank" rel="noreferrer">知乎技术贴</a> · <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a></p>
-        </div>
-      </article>
-    </section>
+        <a class="lr-more-link" href="/portfolio/">
+          代表渲染工程见作品集 Showcase ↗
+        </a>
+      </div>
 
-    <section class="panel detail-panel reveal">
-      <h2>职业技能</h2>
-      {resumeSkills.map((group) => (
-        <article class="timeline-item">
-          <span class="card-label">{group.category}</span>
-          <ul>
-            {group.items.map((item) => <li>{item}</li>)}
-          </ul>
-        </article>
-      ))}
-    </section>
+      <div class="lr-entries">
+        {campusProjects.map((proj) => (
+          <article class="lr-entry">
+            <div class="lr-entry-when">
+              <time>{proj.year}</time>
+              <span>{proj.role}</span>
+            </div>
 
-    <section class="panel detail-panel reveal">
-      <h2>实习经历</h2>
-      {experiences.map((exp) => (
-        <article class="timeline-item">
-          <span class="card-label">{exp.period}</span>
-          <h3>{exp.role}</h3>
-          <p>{exp.company} · {exp.department}</p>
-          <ul>
-            {exp.highlights.map((item) => <li>{item}</li>)}
-          </ul>
-        </article>
-      ))}
-    </section>
+            <div class="lr-entry-body">
+              <div class="lr-org-row">
+                {proj.logo && (
+                  <div class="lr-logo-box">
+                    <img class="lr-emblem" src={proj.logo} alt={`${proj.title} 徽标`} />
+                  </div>
+                )}
+                <div class="lr-org-heading">
+                  <h3>{proj.title}</h3>
+                </div>
+              </div>
 
-    </div>
+              <ul class="lr-bullets">
+                {proj.items.map((item) => {
+                  const parts = splitLead(item);
+                  return parts ? (
+                    <li><strong>{parts.lead}</strong>{parts.body}</li>
+                  ) : (
+                    <li>{item}</li>
+                  );
+                })}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  :global(body:has(.lfc-resume)) {
+    background-color: #0a0809 !important;
+    color: #f3efea !important;
+  }
+
+  :global(body:has(.lfc-resume) main) {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .lfc-resume {
+    --bg-canvas: #0a0809;
+    --bg-panel: #120e10;
+    --bg-panel-alt: #161114;
+    --lfc-crimson: #c8162d;
+    --lfc-crimson-bright: #df1d37;
+    --lfc-gold: #dfc07c;
+    --lfc-gold-dim: rgba(223, 192, 124, 0.76);
+    --lfc-gold-line: rgba(223, 192, 124, 0.26);
+    --line-hair: rgba(243, 239, 234, 0.08);
+    --line-mid: rgba(243, 239, 234, 0.14);
+    --txt-1: #f3efea;
+    --txt-2: #bcb2ab;
+    --txt-3: #837973;
+    --font-sans: "Barlow", "Noto Sans SC Variable", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "Noto Sans SC Variable", ui-monospace, SFMono-Regular, monospace;
+
+    width: min(1080px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: clamp(28px, 4vw, 52px) 0 clamp(64px, 7vw, 104px);
+    font-family: var(--font-sans);
+    color: var(--txt-1);
+    box-sizing: border-box;
+  }
+
+  .lfc-resume *,
+  .lfc-resume *::before,
+  .lfc-resume *::after {
+    box-sizing: border-box;
+  }
+
+  /* CV HEADER */
+  .lr-head {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 32px;
+    align-items: center;
+    padding: clamp(26px, 3.8vw, 40px);
+    background: var(--bg-panel);
+    border: 1px solid var(--line-mid);
+    border-top: 2px solid var(--lfc-crimson);
+    overflow: hidden;
+  }
+
+  .lr-watermark {
+    position: absolute;
+    right: 220px;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 170px;
+    width: auto;
+    opacity: 0.04;
+    pointer-events: none;
+    user-select: none;
+    filter: grayscale(20%);
+  }
+
+  .lr-head-main {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lr-eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    color: var(--lfc-gold);
+  }
+
+  .lr-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 16px;
+  }
+
+  .lr-name-row h1 {
+    margin: 0;
+    font-size: clamp(36px, 4.4vw, 48px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--txt-1);
+  }
+
+  .lr-handle {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: var(--txt-3);
+  }
+
+  .lr-role {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--lfc-gold-dim);
+  }
+
+  .lr-contact-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin: 6px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--line-hair);
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--txt-2);
+  }
+
+  .lr-contact-bar li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lr-contact-key {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: var(--txt-3);
+    padding: 1px 5px;
+    border: 1px solid var(--line-hair);
+    background: rgba(243, 239, 234, 0.03);
+  }
+
+  .lr-contact-bar a {
+    color: var(--txt-1);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .lr-contact-bar a:hover {
+    color: var(--lfc-gold);
+    border-color: var(--lfc-gold-line);
+  }
+
+  .lr-head-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .lr-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+
+  .lr-btn-primary {
+    background: var(--lfc-crimson);
+    border: 1px solid var(--lfc-crimson-bright);
+    color: #fff;
+  }
+
+  .lr-btn-primary:hover {
+    background: var(--lfc-crimson-bright);
+  }
+
+  .lr-btn-secondary {
+    background: rgba(223, 192, 124, 0.08);
+    border: 1px solid var(--lfc-gold-line);
+    color: var(--lfc-gold);
+  }
+
+  .lr-btn-secondary:hover {
+    background: rgba(223, 192, 124, 0.16);
+    border-color: var(--lfc-gold);
+  }
+
+  .lr-btn-ghost {
+    background: transparent;
+    border: 1px solid var(--line-mid);
+    color: var(--txt-2);
+  }
+
+  .lr-btn-ghost:hover {
+    border-color: rgba(243, 239, 234, 0.32);
+    color: var(--txt-1);
+    background: var(--bg-panel-alt);
+  }
+
+  /* SECTIONS */
+  .lr-section {
+    margin-top: clamp(36px, 4.5vw, 52px);
+  }
+
+  .lr-section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line-mid);
+  }
+
+  .lr-section-head-split {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .lr-section-head-left {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .lr-sec-idx {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--lfc-crimson-bright);
+  }
+
+  .lr-section-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--txt-1);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .lr-section-head h2 span {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: var(--txt-3);
+  }
+
+  .lr-more-link {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--lfc-gold);
+    text-decoration: none;
+  }
+
+  .lr-more-link:hover {
+    text-decoration: underline;
+  }
+
+  /* ENTRIES */
+  .lr-entries {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lr-entry {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 28px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line-hair);
+  }
+
+  .lr-entry-when {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--font-mono);
+  }
+
+  .lr-entry-when time,
+  .lr-when-strong {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--lfc-gold);
+  }
+
+  .lr-entry-when span:last-child {
+    font-size: 12px;
+    color: var(--txt-3);
+  }
+
+  .lr-entry-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lr-org-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+  }
+
+  .lr-logo-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    background: rgba(243, 239, 234, 0.035);
+    border: 1px solid var(--line-mid);
+    border-radius: 2px;
+  }
+
+  .lr-emblem {
+    display: block;
+    height: 26px;
+    width: auto;
+    max-width: 132px;
+    object-fit: contain;
+  }
+
+  .lr-emblem-sub {
+    display: block;
+    height: 18px;
+    width: auto;
+    max-width: 92px;
+    object-fit: contain;
+    padding-left: 8px;
+    border-left: 1px solid var(--line-mid);
+    opacity: 0.9;
+  }
+
+  .lr-org-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+  }
+
+  .lr-org-heading h3 {
+    margin: 0;
+    font-size: 18.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--txt-1);
+  }
+
+  .lr-org-sub {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--lfc-gold-dim);
+  }
+
+  .lr-project-line {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--txt-2);
+  }
+
+  .lr-project-line strong {
+    color: var(--txt-1);
+    font-weight: 500;
+  }
+
+  .lr-bullets {
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .lr-bullets li {
+    position: relative;
+    padding-left: 15px;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--txt-2);
+  }
+
+  .lr-bullets li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 5px;
+    height: 5px;
+    background: var(--lfc-crimson-bright);
+  }
+
+  .lr-bullets li strong {
+    color: var(--txt-1);
+    font-weight: 600;
+  }
+
+  /* SKILLS MATRIX */
+  .lr-skills-matrix {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .lr-skill-card {
+    padding: 16px 18px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line-hair);
+    border-left: 2px solid var(--lfc-gold-line);
+  }
+
+  .lr-skill-card h3 {
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--lfc-gold);
+  }
+
+  .lr-skill-card ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lr-skill-card li {
+    padding: 3px 8px;
+    background: rgba(243, 239, 234, 0.035);
+    border: 1px solid var(--line-hair);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--txt-2);
+  }
+
+  @media (max-width: 860px) {
+    .lr-head {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    .lr-watermark {
+      right: 16px;
+      top: 16px;
+      transform: none;
+      height: 120px;
+    }
+
+    .lr-head-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .lr-entry {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .lr-skills-matrix {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 580px) {
+    .lfc-resume {
+      width: calc(100% - 32px);
+    }
+
+    .lr-skills-matrix {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

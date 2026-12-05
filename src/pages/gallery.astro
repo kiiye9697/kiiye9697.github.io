@@ -1,15 +1,15 @@
----
+﻿---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { placeImages } from "../lib/places";
 import PhotoGallery from "../components/PhotoGallery.astro";
 import { getCollection } from "astro:content";
 const entries = (await getCollection("places", ({data}) => !data.draft)).sort((a,b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0));
 ---
-<BaseLayout gallery title="Gallary | ECHO" description="安菲尔德实景、天际与无尽空间 2 的精选图像。">
+<BaseLayout gallery title="Gallery | ECHO" description="安菲尔德实景、天际与无尽空间 2 的精选图像。">
   <div class="gallery-shell">
     <header class="echo-page-heading">
       <span class="gallery-micro">03 / PERSONAL GALLERY</span>
-      <h1>Gallary<span>.</span>
+      <h1>Gallery<span>.</span>
       </h1>
       <div>
         <h2>照片墙</h2>
@@ -46,3 +46,4 @@ const status = document.querySelector('[data-filter-status]');
 if (status) status.textContent = `显示${button.textContent} · ${count} 幅图像${publishedCount ? ` · ${publishedCount} 篇记录` : ''}`;
 }));
 </script>
+
